@@ -1,0 +1,38 @@
+
+PC1> show ip
+
+NAME        : PC1[1]
+IP/MASK     : 192.168.40.10/24
+GATEWAY     : 192.168.40.3
+DNS         : 
+MAC         : 00:50:79:66:68:06
+LPORT       : 10122
+RHOST:PORT  : 127.0.0.1:10123
+MTU         : 1500
+
+PC1> ping 192.168.40.3 -c 2
+
+84 bytes from 192.168.40.3 icmp_seq=1 ttl=255 time=47.144 ms
+84 bytes from 192.168.40.3 icmp_seq=2 ttl=255 time=8.707 ms
+
+PC1> ping 192.168.100.1 -c 2
+
+84 bytes from 192.168.100.1 icmp_seq=1 ttl=253 time=64.836 ms
+84 bytes from 192.168.100.1 icmp_seq=2 ttl=253 time=32.062 ms
+
+PC1> ping 203.0.113.100 -c 3
+
+84 bytes from 203.0.113.100 icmp_seq=1 ttl=62 time=48.034 ms
+84 bytes from 203.0.113.100 icmp_seq=2 ttl=62 time=28.682 ms
+84 bytes from 203.0.113.100 icmp_seq=3 ttl=62 time=40.902 ms
+
+PC1> ping 172.16.10.10 -c 3
+
+172.16.10.10 icmp_seq=1 timeout
+84 bytes from 172.16.10.10 icmp_seq=2 ttl=62 time=118.089 ms
+84 bytes from 172.16.10.10 icmp_seq=3 ttl=62 time=36.290 ms
+
+PC1> trace 203.0.113.100 -m 8
+trace to 203.0.113.100, 8 hops max, press Ctrl+C to stop
+ 1   192.168.40.1   11.478 ms  11.554 ms  11.491 ms
+ 2   192.168.80.1   57.683 ms  59.912 ms  48.563 ms

@@ -1,0 +1,18 @@
+Dec 13 17:38:45.970 HYPERVISOR: Release 0.2.23-amd64/Darwin (tag 2023010200)
+Dec 13 17:38:45.971 HYPERVISOR: Started on IP = 127.0.0.1, TCP port = 62466.
+Dec 13 17:38:45.980 HYPERVISOR: exec_cmd: hypervisor version 
+Dec 13 17:38:45.981 HYPERVISOR: exec_cmd: hypervisor working_dir /Users/shadisalamat/GNS3/projects/22164c23-b725-44d8-92b0-a89af3e054b0/project-files/dynamips 
+Dec 13 17:38:45.981 GENERAL: working_dir=/Users/shadisalamat/GNS3/projects/22164c23-b725-44d8-92b0-a89af3e054b0/project-files/dynamips
+Dec 13 17:38:45.981 HYPERVISOR: exec_cmd: ethsw create Main-SW 
+Dec 13 17:38:46.257 HYPERVISOR: exec_cmd: nio create_udp udp-5b8cebcd-c904-406e-9232-35a2699b693b 10005 127.0.0.1 10004 
+Dec 13 17:38:46.258 HYPERVISOR: exec_cmd: ethsw add_nio Main-SW udp-5b8cebcd-c904-406e-9232-35a2699b693b 
+Dec 13 17:38:46.270 HYPERVISOR: exec_cmd: ethsw set_access_port Main-SW udp-5b8cebcd-c904-406e-9232-35a2699b693b 1 
+Dec 13 17:38:46.287 HYPERVISOR: exec_cmd: nio create_udp udp-6d86ba12-2edf-408e-9b76-c32b72ecddc8 10007 127.0.0.1 10006 
+Dec 13 17:38:46.287 HYPERVISOR: exec_cmd: ethsw add_nio Main-SW udp-6d86ba12-2edf-408e-9b76-c32b72ecddc8 
+Dec 13 17:38:46.293 HYPERVISOR: exec_cmd: ethsw set_access_port Main-SW udp-6d86ba12-2edf-408e-9b76-c32b72ecddc8 1 
+Dec 13 17:38:46.532 HYPERVISOR: exec_cmd: nio create_udp udp-b78c96ee-ee6e-4d71-8c04-72fe6a56c62b 10009 127.0.0.1 10008 
+Dec 13 17:38:46.532 HYPERVISOR: exec_cmd: ethsw add_nio Main-SW udp-b78c96ee-ee6e-4d71-8c04-72fe6a56c62b 
+Dec 13 17:38:46.544 HYPERVISOR: exec_cmd: ethsw set_access_port Main-SW udp-b78c96ee-ee6e-4d71-8c04-72fe6a56c62b 1 
+Dec 13 17:38:46.804 HYPERVISOR: exec_cmd: nio create_udp udp-20826996-2dee-4a12-aa38-0d10f1d835f9 10013 127.0.0.1 10012 
+Dec 13 17:38:46.805 HYPERVISOR: exec_cmd: ethsw add_nio Main-SW udp-20826996-2dee-4a12-aa38-0d10f1d835f9 
+Dec 13 17:38:46.808 HYPERVISOR: exec_cmd: ethsw set_access_port Main-SW udp-20826996-2dee-4a12-aa38-0d10f1d835f9 1 

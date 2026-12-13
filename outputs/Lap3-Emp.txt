@@ -1,0 +1,36 @@
+
+Lap3-Emp> show ip
+
+NAME        : Lap3-Emp[1]
+IP/MASK     : 192.168.20.20/24
+GATEWAY     : 192.168.20.3
+DNS         : 
+MAC         : 00:50:79:66:68:09
+LPORT       : 10128
+RHOST:PORT  : 127.0.0.1:10129
+MTU         : 1500
+
+Lap3-Emp> ping 192.168.40.3 -c 2
+
+192.168.40.3 icmp_seq=1 timeout
+192.168.40.3 icmp_seq=2 timeout
+
+Lap3-Emp> ping 192.168.100.1 -c 2
+
+192.168.100.1 icmp_seq=1 timeout
+192.168.100.1 icmp_seq=2 timeout
+
+Lap3-Emp> ping 203.0.113.100 -c 3
+
+203.0.113.100 icmp_seq=1 timeout
+203.0.113.100 icmp_seq=2 timeout
+203.0.113.100 icmp_seq=3 timeout
+
+Lap3-Emp> ping 172.16.10.10 -c 3
+
+172.16.10.10 icmp_seq=1 timeout
+172.16.10.10 icmp_seq=2 timeout
+172.16.10.10 icmp_seq=3 timeout
+
+Lap3-Emp> trace 203.0.113.100 -m 8
+trace to 203.0.113.100, 8 hops max, press Ctrl+C to stop

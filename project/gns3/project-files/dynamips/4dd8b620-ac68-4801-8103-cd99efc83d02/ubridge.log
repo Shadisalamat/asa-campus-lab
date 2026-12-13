@@ -1,0 +1,26 @@
+uBridge version 0.9.16 running with libpcap version 1.10.1
+Hypervisor TCP control server started (IP localhost port 62590).
+UDP tunnel connecting from local port 10057 to IPv4 addresss 127.0.0.1 on port 10056
+UDP tunnel connecting from local port 10053 to IPv4 addresss 127.0.0.1 on port 10052
+Source NIO listener thread for DYNAMIPS-10056-10057 has started
+Destination NIO listener thread for DYNAMIPS-10056-10057 has started
+UDP tunnel connecting from local port 10063 to IPv4 addresss 127.0.0.1 on port 10062
+UDP tunnel connecting from local port 10059 to IPv4 addresss 127.0.0.1 on port 10058
+Source NIO listener thread for DYNAMIPS-10062-10063 has started
+Destination NIO listener thread for DYNAMIPS-10062-10063 has started
+UDP tunnel connecting from local port 10089 to IPv4 addresss 127.0.0.1 on port 10088
+UDP tunnel connecting from local port 10087 to IPv4 addresss 127.0.0.1 on port 10086
+Source NIO listener thread for DYNAMIPS-10088-10089 has started
+Destination NIO listener thread for DYNAMIPS-10088-10089 has started
+UDP tunnel connecting from local port 10093 to IPv4 addresss 127.0.0.1 on port 10092
+UDP tunnel connecting from local port 10091 to IPv4 addresss 127.0.0.1 on port 10090
+Source NIO listener thread for DYNAMIPS-10092-10093 has started
+Destination NIO listener thread for DYNAMIPS-10092-10093 has started
+UDP tunnel connecting from local port 10097 to IPv4 addresss 127.0.0.1 on port 10096
+UDP tunnel connecting from local port 10095 to IPv4 addresss 127.0.0.1 on port 10094
+Source NIO listener thread for DYNAMIPS-10096-10097 has started
+Destination NIO listener thread for DYNAMIPS-10096-10097 has started
+UDP tunnel connecting from local port 10101 to IPv4 addresss 127.0.0.1 on port 10100
+UDP tunnel connecting from local port 10099 to IPv4 addresss 127.0.0.1 on port 10098
+Source NIO listener thread for DYNAMIPS-10100-10101 has started
+Destination NIO listener thread for DYNAMIPS-10100-10101 has started

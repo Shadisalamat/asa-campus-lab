@@ -1,0 +1,2 @@
+set pcname Lap1-Guest
+ip 192.168.10.10 192.168.10.3 24

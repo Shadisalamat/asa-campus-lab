@@ -1,0 +1,452 @@
+
+D-SW2#terminal length 0
+D-SW2#show running-config
+Building configuration...
+
+Current configuration : 2508 bytes
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname D-SW2
+!
+boot-start-marker
+boot-end-marker
+!
+!
+no aaa new-model
+memory-size iomem 5
+no ip icmp rate-limit unreachable
+ip cef
+!
+!
+!
+!
+no ip domain lookup
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree vlan 1 priority 8192
+spanning-tree vlan 10 priority 8192
+spanning-tree vlan 20 priority 8192
+spanning-tree vlan 30 priority 8192
+spanning-tree vlan 40 priority 8192
+archive
+ log config
+  hidekeys
+! 
+!
+!
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+interface FastEthernet0/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/0
+ switchport access vlan 60
+!
+interface FastEthernet1/1
+ switchport access vlan 90
+!
+interface FastEthernet1/2
+ switchport mode trunk
+!
+interface FastEthernet1/3
+ switchport mode trunk
+!
+interface FastEthernet1/4
+!
+interface FastEthernet1/5
+!
+interface FastEthernet1/6
+!
+interface FastEthernet1/7
+!
+interface FastEthernet1/8
+!
+interface FastEthernet1/9
+!
+interface FastEthernet1/10
+!
+interface FastEthernet1/11
+!
+interface FastEthernet1/12
+!
+interface FastEthernet1/13
+!
+interface FastEthernet1/14
+!
+interface FastEthernet1/15
+!
+interface Vlan1
+ ip address 192.168.1.2 255.255.255.0
+ standby 1 ip 192.168.1.3
+ standby 1 preempt
+!
+interface Vlan10
+ ip address 192.168.10.2 255.255.255.0
+ standby 10 ip 192.168.10.3
+ standby 10 preempt
+!
+interface Vlan20
+ ip address 192.168.20.2 255.255.255.0
+ standby 20 ip 192.168.20.3
+ standby 20 preempt
+!
+interface Vlan30
+ ip address 192.168.30.2 255.255.255.0
+ standby 30 ip 192.168.30.3
+ standby 30 preempt
+!
+interface Vlan40
+ ip address 192.168.40.2 255.255.255.0
+ standby 40 ip 192.168.40.3
+ standby 40 preempt
+!
+interface Vlan60
+ ip address 192.168.60.2 255.255.255.0
+!
+interface Vlan90
+ ip address 192.168.90.2 255.255.255.0
+!
+router ospf 1
+ router-id 4.4.4.4
+ log-adjacency-changes
+ passive-interface Vlan1
+ passive-interface Vlan10
+ passive-interface Vlan20
+ passive-interface Vlan30
+ passive-interface Vlan40
+ network 192.168.0.0 0.0.255.255 area 0
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+!
+no cdp log mismatch duplex
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line vty 0 4
+ login
+!
+!
+end
+
+D-SW2#show ip interface brief
+Interface                  IP-Address      OK? Method Status                Protocol
+FastEthernet0/0            unassigned      YES NVRAM  administratively down down    
+FastEthernet0/1            unassigned      YES NVRAM  administratively down down    
+FastEthernet1/0            unassigned      YES unset  up                    up      
+FastEthernet1/1            unassigned      YES unset  up                    up      
+FastEthernet1/2            unassigned      YES unset  up                    up      
+FastEthernet1/3            unassigned      YES unset  up                    up      
+FastEthernet1/4            unassigned      YES unset  up                    down    
+FastEthernet1/5            unassigned      YES unset  up                    down    
+FastEthernet1/6            unassigned      YES unset  up                    down    
+FastEthernet1/7            unassigned      YES unset  up                    down    
+FastEthernet1/8            unassigned      YES unset  up                    down    
+FastEthernet1/9            unassigned      YES unset  up                    down    
+FastEthernet1/10           unassigned      YES unset  up                    down    
+FastEthernet1/11           unassigned      YES unset  up                    down    
+FastEthernet1/12           unassigned      YES unset  up                    down    
+FastEthernet1/13           unassigned      YES unset  up                    down    
+FastEthernet1/14           unassigned      YES unset  up                    down    
+FastEthernet1/15           unassigned      YES unset  up                    down    
+Vlan1                      192.168.1.2     YES NVRAM  up                    up      
+Vlan10                     192.168.10.2    YES NVRAM  up                    up      
+Vlan20                     192.168.20.2    YES NVRAM  up                    up      
+Vlan30                     192.168.30.2    YES NVRAM  up                    up      
+Vlan40                     192.168.40.2    YES NVRAM  up                    up      
+Vlan60                     192.168.60.2    YES NVRAM  up                    up      
+Vlan90                     192.168.90.2    YES NVRAM  up                    up      
+D-SW2#show vlan-switch brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa1/4, Fa1/5, Fa1/6, Fa1/7
+                                                Fa1/8, Fa1/9, Fa1/10, Fa1/11
+                                                Fa1/12, Fa1/13, Fa1/14, Fa1/15
+10   GUEST                            active    
+20   EMPLOYEE                         active    
+30   VOIP                             active    
+40   DATA                             active    
+60   LINK60                           active    Fa1/0
+90   LINK90                           active    Fa1/1
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+D-SW2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl1         1    100 P Standby 192.168.1.1     local           192.168.1.3
+Vl10        10   100 P Standby 192.168.10.1    local           192.168.10.3
+Vl20        20   100 P Standby 192.168.20.1    local           192.168.20.3
+Vl30        30   100 P Standby 192.168.30.1    local           192.168.30.3
+Vl40        40   100 P Standby 192.168.40.1    local           192.168.40.3
+D-SW2#show spanning-tree brief
+
+VLAN1
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4096
+             Address     c203.0787.0002
+             Cost        38
+             Port        44 (FastEthernet1/3)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    8192
+             Address     c204.0789.0002
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time 300
+
+Interface                                   Designated
+Name                 Port ID Prio Cost  Sts Cost  Bridge ID            Port ID
+-------------------- ------- ---- ----- --- ----- -------------------- -------
+FastEthernet1/2      128.43   128    19 BLK    19 32768 c206.078d.0000 128.41 
+FastEthernet1/3      128.44   128    19 FWD    19 32768 c205.078b.0000 128.42 
+
+
+VLAN10
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4096
+             Address     c203.0787.0003
+             Cost        38
+             Port        44 (FastEthernet1/3)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    8192
+             Address     c204.0789.0003
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time 300
+
+Interface                                   Designated
+Name                 Port ID Prio Cost  Sts Cost  Bridge ID            Port ID
+-------------------- ------- ---- ----- --- ----- -------------------- -------
+FastEthernet1/2      128.43   128    19 BLK    19 32768 c206.078d.0001 128.41 
+FastEthernet1/3      128.44   128    19 FWD    19 32768 c205.078b.0001 128.42 
+
+
+VLAN20
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4096
+             Address     c203.0787.0004
+             Cost        38
+             Port        44 (FastEthernet1/3)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    8192
+             Address     c204.0789.0004
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time 300
+
+Interface                                   Designated
+Name                 Port ID Prio Cost  Sts Cost  Bridge ID            Port ID
+-------------------- ------- ---- ----- --- ----- -------------------- -------
+FastEthernet1/2      128.43   128    19 BLK    19 32768 c206.078d.0002 128.41 
+FastEthernet1/3      128.44   128    19 FWD    19 32768 c205.078b.0002 128.42 
+
+
+VLAN30
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4096
+             Address     c203.0787.0005
+             Cost        38
+             Port        44 (FastEthernet1/3)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    8192
+             Address     c204.0789.0005
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time 300
+
+Interface                                   Designated
+Name                 Port ID Prio Cost  Sts Cost  Bridge ID            Port ID
+-------------------- ------- ---- ----- --- ----- -------------------- -------
+FastEthernet1/2      128.43   128    19 BLK    19 32768 c206.078d.0003 128.41 
+FastEthernet1/3      128.44   128    19 FWD    19 32768 c205.078b.0003 128.42 
+
+
+VLAN40
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4096
+             Address     c203.0787.0006
+             Cost        38
+             Port        44 (FastEthernet1/3)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    8192
+             Address     c204.0789.0006
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time 300
+
+Interface                                   Designated
+Name                 Port ID Prio Cost  Sts Cost  Bridge ID            Port ID
+-------------------- ------- ---- ----- --- ----- -------------------- -------
+FastEthernet1/2      128.43   128    19 BLK    19 32768 c206.078d.0004 128.41 
+FastEthernet1/3      128.44   128    19 FWD    19 32768 c205.078b.0004 128.42 
+
+
+VLAN60
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32768
+             Address     c202.0785.0002
+             Cost        19
+             Port        41 (FastEthernet1/0)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32768
+             Address     c204.0789.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time 300
+
+Interface                                   Designated
+Name                 Port ID Prio Cost  Sts Cost  Bridge ID            Port ID
+-------------------- ------- ---- ----- --- ----- -------------------- -------
+FastEthernet1/0      128.41   128    19 FWD     0 32768 c202.0785.0002 128.43 
+FastEthernet1/2      128.43   128    19 FWD    19 32768 c204.0789.0000 128.43 
+FastEthernet1/3      128.44   128    19 FWD    19 32768 c204.0789.0000 128.44 
+
+
+VLAN90
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32768
+             Address     c201.0783.0003
+             Cost        19
+             Port        42 (FastEthernet1/1)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32768
+             Address     c204.0789.0001
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time 300
+
+Interface                                   Designated
+Name                 Port ID Prio Cost  Sts Cost  Bridge ID            Port ID
+-------------------- ------- ---- ----- --- ----- -------------------- -------
+FastEthernet1/1      128.42   128    19 FWD     0 32768 c201.0783.0003 128.44 
+FastEthernet1/2      128.43   128    19 FWD    19 32768 c204.0789.0001 128.43 
+FastEthernet1/3      128.44   128    19 FWD    19 32768 c204.0789.0001 128.44 
+
+D-SW2#show spanning-tree blockedports
+
+Name                 Blocked Interfaces List
+-------------------- ------------------------------------
+VLAN1                Fa1/2
+VLAN10               Fa1/2
+VLAN20               Fa1/2
+VLAN30               Fa1/2
+VLAN40               Fa1/2
+
+Number of blocked ports (segments) in the system : 5
+
+D-SW2#show interfaces trunk
+
+Port      Mode         Encapsulation  Status        Native vlan
+Fa1/2     on           802.1q         trunking      1
+Fa1/3     on           802.1q         trunking      1
+
+Port      Vlans allowed on trunk
+Fa1/2     1-4094
+Fa1/3     1-4094
+
+Port      Vlans allowed and active in management domain
+Fa1/2     1,10,20,30,40,60,90
+Fa1/3     1,10,20,30,40,60,90
+
+Port      Vlans in spanning tree forwarding state and not pruned
+Fa1/2     60,90
+Fa1/3     1,10,20,30,40,60,90
+D-SW2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1           1   FULL/BDR        00:00:36    192.168.90.1    Vlan90
+2.2.2.2           1   FULL/BDR        00:00:36    192.168.60.1    Vlan60
+D-SW2#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is 192.168.90.1 to network 0.0.0.0
+
+C    192.168.90.0/24 is directly connected, Vlan90
+C    192.168.30.0/24 is directly connected, Vlan30
+C    192.168.60.0/24 is directly connected, Vlan60
+C    192.168.10.0/24 is directly connected, Vlan10
+C    192.168.40.0/24 is directly connected, Vlan40
+O    192.168.80.0/24 [110/2] via 192.168.60.1, 00:08:21, Vlan60
+C    192.168.20.0/24 is directly connected, Vlan20
+O    192.168.50.0/24 [110/2] via 192.168.90.1, 00:08:21, Vlan90
+C    192.168.1.0/24 is directly connected, Vlan1
+O    192.168.70.0/24 [110/2] via 192.168.90.1, 00:08:13, Vlan90
+                     [110/2] via 192.168.60.1, 00:08:23, Vlan60
+O    192.168.100.0/24 [110/2] via 192.168.90.1, 00:08:13, Vlan90
+                      [110/2] via 192.168.60.1, 00:08:23, Vlan60
+O*E2 0.0.0.0/0 [110/1] via 192.168.90.1, 00:07:29, Vlan90
+               [110/1] via 192.168.60.1, 00:07:29, Vlan60
+D-SW2#

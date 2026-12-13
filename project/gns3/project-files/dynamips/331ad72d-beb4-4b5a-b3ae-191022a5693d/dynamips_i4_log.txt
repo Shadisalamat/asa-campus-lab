@@ -1,0 +1,31 @@
+Dec 13 17:38:46.081 HYPERVISOR: Release 0.2.23-amd64/Darwin (tag 2023010200)
+Dec 13 17:38:46.081 HYPERVISOR: Started on IP = 127.0.0.1, TCP port = 62507.
+Dec 13 17:38:46.089 HYPERVISOR: exec_cmd: hypervisor version 
+Dec 13 17:38:46.089 HYPERVISOR: exec_cmd: hypervisor working_dir /Users/shadisalamat/GNS3/projects/22164c23-b725-44d8-92b0-a89af3e054b0/project-files/dynamips 
+Dec 13 17:38:46.089 GENERAL: working_dir=/Users/shadisalamat/GNS3/projects/22164c23-b725-44d8-92b0-a89af3e054b0/project-files/dynamips
+Dec 13 17:38:46.089 HYPERVISOR: exec_cmd: hypervisor working_dir /Users/shadisalamat/GNS3/projects/22164c23-b725-44d8-92b0-a89af3e054b0/project-files/dynamips/f003582b-b235-43a6-9f9c-3825797ae362 
+Dec 13 17:38:46.089 GENERAL: working_dir=/Users/shadisalamat/GNS3/projects/22164c23-b725-44d8-92b0-a89af3e054b0/project-files/dynamips/f003582b-b235-43a6-9f9c-3825797ae362
+Dec 13 17:38:46.089 HYPERVISOR: exec_cmd: vm create D-SW1 3 c3725 
+Dec 13 17:38:46.089 VM: VM D-SW1 created.
+Dec 13 17:38:46.090 HYPERVISOR: exec_cmd: vm set_con_tcp_port D-SW1 5015 
+Dec 13 17:38:46.090 HYPERVISOR: exec_cmd: c3725 get_mac_addr D-SW1 
+Dec 13 17:38:46.090 HYPERVISOR: exec_cmd: vm set_disk0 D-SW1 8 
+Dec 13 17:38:46.090 HYPERVISOR: exec_cmd: vm get_status D-SW1 
+Dec 13 17:38:46.090 HYPERVISOR: exec_cmd: vm set_idle_pc D-SW1 0x60c08464 
+Dec 13 17:38:46.091 HYPERVISOR: exec_cmd: vm set_ios D-SW1 /Users/shadisalamat/GNS3/images/IOS/c3725-adventerprisek9-mz.124-15.T14.image 
+Dec 13 17:38:46.091 HYPERVISOR: exec_cmd: c3725 set_mac_addr D-SW1 c203.0787.0000 
+Dec 13 17:38:46.091 HYPERVISOR: exec_cmd: vm set_ram D-SW1 160 
+Dec 13 17:38:46.091 HYPERVISOR: exec_cmd: vm get_status D-SW1 
+Dec 13 17:38:46.091 HYPERVISOR: exec_cmd: vm slot_add_binding D-SW1 1 0 NM-16ESW 
+Dec 13 17:38:46.846 HYPERVISOR: exec_cmd: nio create_udp udp-7e511815-371a-4814-9f28-e2fcf6f53f68 10026 127.0.0.1 10027 
+Dec 13 17:38:47.074 HYPERVISOR: exec_cmd: vm slot_add_nio_binding D-SW1 1 0 udp-7e511815-371a-4814-9f28-e2fcf6f53f68 
+Dec 13 17:38:47.075 HYPERVISOR: exec_cmd: vm get_status D-SW1 
+Dec 13 17:38:47.393 HYPERVISOR: exec_cmd: nio create_udp udp-1e752ac8-b235-4ee8-b9dc-804b829e9283 10044 127.0.0.1 10045 
+Dec 13 17:38:47.395 HYPERVISOR: exec_cmd: vm slot_add_nio_binding D-SW1 1 1 udp-1e752ac8-b235-4ee8-b9dc-804b829e9283 
+Dec 13 17:38:47.395 HYPERVISOR: exec_cmd: vm get_status D-SW1 
+Dec 13 17:38:47.407 HYPERVISOR: exec_cmd: nio create_udp udp-4e26bf09-e984-4d8a-9604-dadb61901485 10048 127.0.0.1 10049 
+Dec 13 17:38:47.408 HYPERVISOR: exec_cmd: vm slot_add_nio_binding D-SW1 1 2 udp-4e26bf09-e984-4d8a-9604-dadb61901485 
+Dec 13 17:38:47.408 HYPERVISOR: exec_cmd: vm get_status D-SW1 
+Dec 13 17:38:47.674 HYPERVISOR: exec_cmd: nio create_udp udp-f25d223a-8895-4aad-bef6-3482aaf48637 10054 127.0.0.1 10055 
+Dec 13 17:38:47.676 HYPERVISOR: exec_cmd: vm slot_add_nio_binding D-SW1 1 3 udp-f25d223a-8895-4aad-bef6-3482aaf48637 
+Dec 13 17:38:47.676 HYPERVISOR: exec_cmd: vm get_status D-SW1 

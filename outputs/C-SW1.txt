@@ -1,0 +1,255 @@
+
+C-SW1#terminal length 0
+C-SW1#show running-config
+Building configuration...
+
+Current configuration : 1833 bytes
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname C-SW1
+!
+boot-start-marker
+boot-end-marker
+!
+!
+no aaa new-model
+memory-size iomem 5
+no ip icmp rate-limit unreachable
+ip cef
+!
+!
+!
+!
+no ip domain lookup
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+archive
+ log config
+  hidekeys
+! 
+!
+!
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+interface FastEthernet0/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/0
+ switchport access vlan 100
+!
+interface FastEthernet1/1
+ switchport access vlan 70
+!
+interface FastEthernet1/2
+ switchport access vlan 50
+!
+interface FastEthernet1/3
+ switchport access vlan 90
+!
+interface FastEthernet1/4
+!
+interface FastEthernet1/5
+!
+interface FastEthernet1/6
+!
+interface FastEthernet1/7
+!
+interface FastEthernet1/8
+!
+interface FastEthernet1/9
+!
+interface FastEthernet1/10
+!
+interface FastEthernet1/11
+!
+interface FastEthernet1/12
+!
+interface FastEthernet1/13
+!
+interface FastEthernet1/14
+!
+interface FastEthernet1/15
+!
+interface Vlan1
+ no ip address
+!
+interface Vlan50
+ ip address 192.168.50.1 255.255.255.0
+!
+interface Vlan70
+ ip address 192.168.70.1 255.255.255.0
+!
+interface Vlan90
+ ip address 192.168.90.1 255.255.255.0
+!
+interface Vlan100
+ ip address 192.168.100.3 255.255.255.0
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ network 192.168.0.0 0.0.255.255 area 0
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+!
+no cdp log mismatch duplex
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line vty 0 4
+ login
+!
+!
+end
+
+C-SW1#show ip interface brief
+Interface                  IP-Address      OK? Method Status                Protocol
+FastEthernet0/0            unassigned      YES NVRAM  administratively down down    
+FastEthernet0/1            unassigned      YES NVRAM  administratively down down    
+FastEthernet1/0            unassigned      YES unset  up                    up      
+FastEthernet1/1            unassigned      YES unset  up                    up      
+FastEthernet1/2            unassigned      YES unset  up                    up      
+FastEthernet1/3            unassigned      YES unset  up                    up      
+FastEthernet1/4            unassigned      YES unset  up                    down    
+FastEthernet1/5            unassigned      YES unset  up                    down    
+FastEthernet1/6            unassigned      YES unset  up                    down    
+FastEthernet1/7            unassigned      YES unset  up                    down    
+FastEthernet1/8            unassigned      YES unset  up                    down    
+FastEthernet1/9            unassigned      YES unset  up                    down    
+FastEthernet1/10           unassigned      YES unset  up                    down    
+FastEthernet1/11           unassigned      YES unset  up                    down    
+FastEthernet1/12           unassigned      YES unset  up                    down    
+FastEthernet1/13           unassigned      YES unset  up                    down    
+FastEthernet1/14           unassigned      YES unset  up                    down    
+FastEthernet1/15           unassigned      YES unset  up                    down    
+Vlan1                      unassigned      YES NVRAM  up                    down    
+Vlan50                     192.168.50.1    YES NVRAM  up                    up      
+Vlan70                     192.168.70.1    YES NVRAM  up                    up      
+Vlan90                     192.168.90.1    YES NVRAM  up                    up      
+Vlan100                    192.168.100.3   YES NVRAM  up                    up      
+C-SW1#show vlan-switch brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa1/4, Fa1/5, Fa1/6, Fa1/7
+                                                Fa1/8, Fa1/9, Fa1/10, Fa1/11
+                                                Fa1/12, Fa1/13, Fa1/14, Fa1/15
+50   LINK50                           active    Fa1/2
+70   LINK70                           active    Fa1/1
+90   LINK90                           active    Fa1/3
+100  LINK100                          active    Fa1/0
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+C-SW1#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:31    192.168.100.4   Vlan100
+9.9.9.9           1   FULL/DROTHER    00:00:37    192.168.100.1   Vlan100
+4.4.4.4           1   FULL/DR         00:00:35    192.168.90.2    Vlan90
+2.2.2.2           1   FULL/DR         00:00:35    192.168.70.2    Vlan70
+3.3.3.3           1   FULL/DR         00:00:31    192.168.50.2    Vlan50
+C-SW1#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is 192.168.100.1 to network 0.0.0.0
+
+C    192.168.90.0/24 is directly connected, Vlan90
+O    192.168.30.0/24 [110/2] via 192.168.90.2, 00:07:56, Vlan90
+                     [110/2] via 192.168.50.2, 00:07:56, Vlan50
+O    192.168.60.0/24 [110/2] via 192.168.100.4, 00:07:46, Vlan100
+                     [110/2] via 192.168.90.2, 00:07:56, Vlan90
+                     [110/2] via 192.168.70.2, 00:07:46, Vlan70
+O    192.168.10.0/24 [110/2] via 192.168.90.2, 00:07:56, Vlan90
+                     [110/2] via 192.168.50.2, 00:07:56, Vlan50
+O    192.168.40.0/24 [110/2] via 192.168.90.2, 00:07:58, Vlan90
+                     [110/2] via 192.168.50.2, 00:07:58, Vlan50
+O    192.168.80.0/24 [110/2] via 192.168.100.4, 00:07:48, Vlan100
+                     [110/2] via 192.168.70.2, 00:07:48, Vlan70
+                     [110/2] via 192.168.50.2, 00:07:58, Vlan50
+O    192.168.20.0/24 [110/2] via 192.168.90.2, 00:07:58, Vlan90
+                     [110/2] via 192.168.50.2, 00:07:58, Vlan50
+C    192.168.50.0/24 is directly connected, Vlan50
+O    192.168.1.0/24 [110/2] via 192.168.90.2, 00:07:58, Vlan90
+                    [110/2] via 192.168.50.2, 00:07:58, Vlan50
+C    192.168.70.0/24 is directly connected, Vlan70
+C    192.168.100.0/24 is directly connected, Vlan100
+O*E2 0.0.0.0/0 [110/1] via 192.168.100.1, 00:07:04, Vlan100
+C-SW1#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Vl100        1     0               192.168.100.3/24   1     BDR   2/2
+Vl90         1     0               192.168.90.1/24    1     BDR   1/1
+Vl70         1     0               192.168.70.1/24    1     BDR   1/1
+Vl50         1     0               192.168.50.1/24    1     BDR   1/1
+C-SW1#

@@ -1,0 +1,38 @@
+
+Web-DMZ> show ip
+
+NAME        : Web-DMZ[1]
+IP/MASK     : 172.16.10.10/24
+GATEWAY     : 172.16.10.1
+DNS         : 
+MAC         : 00:50:79:66:68:01
+LPORT       : 10112
+RHOST:PORT  : 127.0.0.1:10113
+MTU         : 1500
+
+Web-DMZ> ping 203.0.113.1 -c 2
+
+203.0.113.1 icmp_seq=1 timeout
+203.0.113.1 icmp_seq=2 timeout
+
+Web-DMZ> ping 172.16.10.1 -c 2
+
+84 bytes from 172.16.10.1 icmp_seq=1 ttl=255 time=5.214 ms
+84 bytes from 172.16.10.1 icmp_seq=2 ttl=255 time=3.759 ms
+
+Web-DMZ> ping 192.168.40.10 -c 2
+
+192.168.40.10 icmp_seq=1 timeout
+192.168.40.10 icmp_seq=2 timeout
+
+Web-DMZ> ping 172.16.10.10 -c 2
+
+172.16.10.10 icmp_seq=1 ttl=64 time=0.001 ms
+172.16.10.10 icmp_seq=2 ttl=64 time=0.001 ms
+
+Web-DMZ> ping 203.0.113.100 -c 2
+
+84 bytes from 203.0.113.100 icmp_seq=1 ttl=64 time=3.722 ms
+84 bytes from 203.0.113.100 icmp_seq=2 ttl=64 time=7.087 ms
+
+Web-DMZ> 

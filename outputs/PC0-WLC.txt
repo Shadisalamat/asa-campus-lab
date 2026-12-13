@@ -1,0 +1,36 @@
+
+PC0-WLC> show ip
+
+NAME        : PC0-WLC[1]
+IP/MASK     : 192.168.100.2/24
+GATEWAY     : 192.168.100.1
+DNS         : 
+MAC         : 00:50:79:66:68:02
+LPORT       : 10114
+RHOST:PORT  : 127.0.0.1:10115
+MTU         : 1500
+
+PC0-WLC> ping 192.168.40.3 -c 2
+
+192.168.40.3 icmp_seq=1 timeout
+192.168.40.3 icmp_seq=2 timeout
+
+PC0-WLC> ping 192.168.100.1 -c 2
+
+84 bytes from 192.168.100.1 icmp_seq=1 ttl=255 time=8.707 ms
+84 bytes from 192.168.100.1 icmp_seq=2 ttl=255 time=3.427 ms
+
+PC0-WLC> ping 203.0.113.100 -c 3
+
+84 bytes from 203.0.113.100 icmp_seq=1 ttl=64 time=6.287 ms
+84 bytes from 203.0.113.100 icmp_seq=2 ttl=64 time=3.559 ms
+84 bytes from 203.0.113.100 icmp_seq=3 ttl=64 time=3.421 ms
+
+PC0-WLC> ping 172.16.10.10 -c 3
+
+84 bytes from 172.16.10.10 icmp_seq=1 ttl=64 time=7.421 ms
+84 bytes from 172.16.10.10 icmp_seq=2 ttl=64 time=2.891 ms
+84 bytes from 172.16.10.10 icmp_seq=3 ttl=64 time=6.769 ms
+
+PC0-WLC> trace 203.0.113.100 -m 8
+trace to 203.0.113.100, 8 hops max, press Ctrl+C to stop

@@ -1,0 +1,38 @@
+
+Phone2> show ip
+
+NAME        : Phone2[1]
+IP/MASK     : 192.168.30.20/24
+GATEWAY     : 192.168.30.3
+DNS         : 
+MAC         : 00:50:79:66:68:08
+LPORT       : 10126
+RHOST:PORT  : 127.0.0.1:10127
+MTU         : 1500
+
+Phone2> ping 192.168.40.3 -c 2
+
+84 bytes from 192.168.40.3 icmp_seq=1 ttl=255 time=36.739 ms
+84 bytes from 192.168.40.3 icmp_seq=2 ttl=255 time=8.490 ms
+
+Phone2> ping 192.168.100.1 -c 2
+
+84 bytes from 192.168.100.1 icmp_seq=1 ttl=253 time=53.079 ms
+84 bytes from 192.168.100.1 icmp_seq=2 ttl=253 time=46.279 ms
+
+Phone2> ping 203.0.113.100 -c 3
+
+203.0.113.100 icmp_seq=1 timeout
+84 bytes from 203.0.113.100 icmp_seq=2 ttl=62 time=50.313 ms
+84 bytes from 203.0.113.100 icmp_seq=3 ttl=62 time=66.233 ms
+
+Phone2> ping 172.16.10.10 -c 3
+
+84 bytes from 172.16.10.10 icmp_seq=1 ttl=62 time=26.584 ms
+84 bytes from 172.16.10.10 icmp_seq=2 ttl=62 time=60.726 ms
+84 bytes from 172.16.10.10 icmp_seq=3 ttl=62 time=62.328 ms
+
+Phone2> trace 203.0.113.100 -m 8
+trace to 203.0.113.100, 8 hops max, press Ctrl+C to stop
+ 1   192.168.30.1   21.159 ms  33.861 ms  47.804 ms
+ 2   192.168.80.1   98.370 ms  122.994 ms  72.839 ms

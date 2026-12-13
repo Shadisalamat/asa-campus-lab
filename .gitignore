@@ -1,0 +1,11 @@
+# Large portable export (contains Cisco images) — shared via Drive/USB, not git
+*.gns3project
+# GNS3 binary runtime artifacts
+*.qcow2
+*.ghost
+*_rom
+*_nvram
+*_slot*
+project/gns3/project-files/**/*.image
+.DS_Store
+._*

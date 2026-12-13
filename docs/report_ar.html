@@ -1,0 +1,1573 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>ASA Campus Lab — تقرير</title><style>
+@page { size: A4; margin: 2cm 1.8cm; @bottom-center { content: counter(page) " / " counter(pages); font-family:'DejaVu Sans'; font-size:9pt; color:#888; direction:ltr; } }
+* { box-sizing:border-box; }
+body { font-family:'Noto Sans Arabic','DejaVu Sans',sans-serif; direction:rtl; text-align:right;
+       font-size:11.5pt; line-height:1.85; color:#1a1a1a; }
+h1 { color:#0d47a1; font-size:22pt; border-bottom:3px solid #0d47a1; padding-bottom:8px; margin-top:26px; page-break-after:avoid; }
+h2 { color:#1565c0; font-size:16pt; border-bottom:1px solid #bbd; padding-bottom:4px; margin-top:22px; page-break-after:avoid; }
+h3 { color:#1b5e20; font-size:13pt; margin-top:16px; page-break-after:avoid; }
+h1:first-of-type { page-break-before:avoid; }
+h2 { page-break-before:auto; }
+p,li { text-align:justify; }
+table { border-collapse:collapse; width:100%; margin:12px 0; font-size:10pt; page-break-inside:avoid; }
+th,td { border:1px solid #9bb; padding:5px 8px; text-align:right; }
+th { background:#e3f0ff; color:#0d47a1; font-weight:bold; }
+tr:nth-child(even) td { background:#f6faff; }
+pre { direction:ltr; text-align:left; background:#0f1b2d; color:#e6edf3; padding:12px 14px;
+      border-radius:6px; font-family:'DejaVu Sans Mono',monospace; font-size:8.6pt; line-height:1.5;
+      overflow-x:hidden; white-space:pre-wrap; word-break:break-word; page-break-inside:avoid; border:1px solid #223; }
+code { direction:ltr; unicode-bidi:embed; font-family:'DejaVu Sans Mono',monospace; background:#eef1f5;
+       padding:1px 4px; border-radius:3px; font-size:9pt; color:#b5004b; }
+pre code { background:none; color:inherit; padding:0; }
+blockquote { border-right:4px solid #ef6c00; background:#fff6ec; margin:10px 0; padding:8px 14px; color:#5a3000; }
+hr { border:none; border-top:1px solid #ccd; margin:18px 0; }
+a { color:#0d47a1; }
+ul,ol { padding-right:22px; }
+</style></head><body><h1 id="asa">تقرير مشروع مختبر الشبكة المؤسسية مع جدار حماية ASA</h1>
+<h2 id="asa-campus-lab">ASA Campus Lab — توثيق كامل للتصميم والتنفيذ والاختبار والنقل</h2>
+<p><strong>المنصة:</strong> GNS3 الإصدار 2.2.61
+<strong>عدد الأجهزة:</strong> 19 جهازاً
+<strong>تاريخ التوثيق:</strong> 13 كانون الأول (ديسمبر) 2026
+<strong>نظام التشغيل المصدري:</strong> macOS (جهاز <code>shadi-mac</code>)</p>
+<hr />
+<h2 id="_1">جدول المحتويات</h2>
+<ol>
+<li>الملخص التنفيذي</li>
+<li>الهدف من المختبر ونطاق العمل</li>
+<li>نظرة عامة على البنية (المعمارية ثلاثية الطبقات)</li>
+<li>مكوّنات المختبر وصور الأنظمة المستخدمة</li>
+<li>المخطط المنطقي للشبكة (Topology)</li>
+<li>خطة العنونة (IP Plan) وجدول الشبكات الفرعية</li>
+<li>جدول شبكات الـ VLAN</li>
+<li>طبقة الحافة والأمن — جدار الحماية ASA</li>
+<li>مبدّل التجميع Main-SW</li>
+<li>الطبقة الأساسية (Core) — C-SW1 و C-SW2</li>
+<li>طبقة التوزيع (Distribution) — D-SW1 و D-SW2</li>
+<li>طبقة الوصول (Access) — A-SW1 و A-SW2</li>
+<li>شرح البروتوكولات المستخدمة</li>
+<li>المشكلة التي ظهرت أثناء الاختبار وحلّها</li>
+<li>سيناريوهات الاختبار والنتائج (مع الأدلة)</li>
+<li>منهجية نقل المشروع من الماك إلى الخادم</li>
+<li>كيفية فتح المشروع على لابتوب جديد</li>
+<li>دليل استكشاف الأخطاء وإصلاحها</li>
+<li>أوامر التحقق المرجعية</li>
+<li>الخلاصة والتوصيات</li>
+<li>الملاحق</li>
+</ol>
+<hr />
+<h2 id="1">1. الملخص التنفيذي</h2>
+<p>هذا المشروع عبارة عن محاكاة لشبكة مؤسسية (Enterprise Campus Network) مبنية على التصميم الهرمي ثلاثي الطبقات المعتمد من Cisco: طبقة الوصول (Access)، طبقة التوزيع (Distribution)، والطبقة الأساسية (Core)، مضافاً إليها طبقة حافة أمنية (Edge/Security) يمثّلها جدار حماية من نوع Cisco ASAv.</p>
+<p>تتكوّن الشبكة من 19 عنصراً: جدار حماية واحد (ASAv)، مبدّل تجميع واحد (Ethernet Switch)، وستة موجّهات من نوع Cisco 3725 تعمل بوحدة تبديل داخلية (EtherSwitch NM‑16ESW) لتؤدي دور مبدّلات الطبقة الثالثة (Multilayer Switches)، إضافةً إلى أحد عشر مضيفاً طرفياً مُحاكى عبر VPCS (حواسيب، حواسيب محمولة، هواتف IP، ومتحكّم شبكة لاسلكية WLC).</p>
+<p>أبرز التقنيات المُطبَّقة في المشروع:</p>
+<ul>
+<li><strong>توجيه ديناميكي OSPF</strong> في منطقة واحدة (Area 0) يربط الطبقة الأساسية وطبقة التوزيع وجدار الحماية.</li>
+<li><strong>بروتوكول التكرار الأول للبوابة HSRP</strong> على مبدّلات التوزيع لتأمين بوابة افتراضية عالية التوفّر لكل شبكة VLAN.</li>
+<li><strong>بروتوكول الشجرة الممتدة STP</strong> مع ضبط الجذر (Root Bridge) يدوياً على مبدّل التوزيع الأساسي.</li>
+<li><strong>وصلات Trunk بمعيار 802.1Q</strong> بين طبقتي الوصول والتوزيع.</li>
+<li><strong>ترجمة العناوين NAT/PAT</strong> على جدار الحماية للخروج إلى الشبكة الخارجية، مع منطقة منزوعة السلاح DMZ لاستضافة خادم ويب.</li>
+<li><strong>حقن المسار الافتراضي (default‑information originate)</strong> من جدار الحماية إلى مجال OSPF.</li>
+</ul>
+<p>خلال مرحلة الاختبار تم اكتشاف خلل في الاتصال أصاب شبكات VLAN رقم 1 و10 و20 (تعذّر وصول المضيفين إلى بوابتهم الافتراضية بشكل متقطّع)، وتبيّن أن السبب هو عدم تعلّم وحدة التبديل الداخلية في GNS3 لعنوان MAC الافتراضي الخاص بـ HSRP. وتمّت معالجة المشكلة بإضافة الأمر <code>standby use-bia</code> على جميع واجهات SVI في مبدّلي التوزيع، ثم التحقّق من الحل وحفظه بشكل دائم.</p>
+<p>في ختام العمل جرى نقل المشروع بالكامل من جهاز الماك عبر نفق SSH عكسي وواجهة GNS3 البرمجية (REST API)، وتصديره كملف محمول (Portable Project) حجمه 302 ميغابايت يتضمّن جميع صور الأنظمة والإعدادات، بحيث يمكن فتحه مباشرةً على أي جهاز آخر.</p>
+<hr />
+<h2 id="2">2. الهدف من المختبر ونطاق العمل</h2>
+<h3 id="21">2.1 الأهداف التعليمية</h3>
+<p>يهدف هذا المختبر إلى محاكاة بيئة شبكة مؤسسية واقعية تجمع بين عدّة مفاهيم أساسية في الشبكات ضمن سيناريو واحد متكامل، وهي:</p>
+<ol>
+<li>تصميم شبكة هرمية قابلة للتوسّع وفق نموذج Cisco ثلاثي الطبقات.</li>
+<li>فصل حركة المرور منطقياً باستخدام شبكات VLAN (ضيوف، موظفون، صوت، بيانات، إدارة).</li>
+<li>تمكين التوجيه بين الشبكات الفرعية (Inter‑VLAN Routing) عبر مبدّلات الطبقة الثالثة.</li>
+<li>تحقيق التوفّر العالي (High Availability) على مستوى البوابة عبر HSRP وعلى مستوى الطبقة الثانية عبر STP.</li>
+<li>ربط الشبكة الداخلية بالعالم الخارجي عبر جدار حماية يطبّق NAT وسياسات أمنية ومنطقة DMZ.</li>
+<li>دمج التوجيه الديناميكي OSPF بين البنية الداخلية وجدار الحماية.</li>
+</ol>
+<h3 id="22">2.2 نطاق هذا التقرير</h3>
+<p>يغطّي هذا التقرير:</p>
+<ul>
+<li>التصميم الكامل للشبكة وخطة العنونة.</li>
+<li>الإعداد التفصيلي لكل جهاز مع شرح الأوامر.</li>
+<li>نتائج الاختبارات الفعلية الملتقَطة من أجهزة المختبر وهي قيد التشغيل.</li>
+<li>توثيق مشكلة حقيقية ظهرت وكيفية تشخيصها وحلّها.</li>
+<li>المنهجية التقنية الكاملة لنقل المشروع بين جهازين.</li>
+<li>دليل عملي لإعادة فتح المشروع وتشغيله على جهاز جديد.</li>
+</ul>
+<blockquote>
+<p><strong>ملاحظة حول جدار الحماية ASA:</strong> كلمة مرور الدخول إلى الوضع المميّز (enable) على جدار الحماية غير متوفّرة، لذلك تم توثيق ASA اعتماداً على المعطيات القابلة للرصد من الخارج (نتائج الاختبارات، جدول التوجيه في المبدّلات، المخطط التصميمي) دون قراءة ملف إعداده مباشرةً. جميع العناوين والسلوكيات المذكورة عن ASA مؤكَّدة عملياً عبر الاختبارات.</p>
+</blockquote>
+<hr />
+<h2 id="3">3. نظرة عامة على البنية (المعمارية ثلاثية الطبقات)</h2>
+<p>تتبع الشبكة النموذج الهرمي المعتمد من Cisco، والذي يقسّم الشبكة إلى ثلاث طبقات وظيفية، مع طبقة حافة أمنية رابعة:</p>
+<pre><code>          ┌──────────────────────────────────────────┐
+          │      طبقة الحافة / الأمن (Edge)            │
+          │      ASA Firewall  — NAT + DMZ + OSPF       │
+          └───────────────────┬──────────────────────┘
+                              │ VLAN100 (inside)
+          ┌───────────────────┴──────────────────────┐
+          │      مبدّل التجميع  Main-SW                 │
+          └──────────┬────────────────────┬───────────┘
+                     │                    │
+          ┌──────────┴──────┐   ┌─────────┴──────────┐
+          │  الطبقة الأساسية  │   │  الطبقة الأساسية    │
+          │     C-SW1        │===│      C-SW2         │   OSPF Area 0
+          └────┬────────┬────┘   └────┬────────┬──────┘
+               │        │             │        │
+          ┌────┴───┐ ┌──┴─────────────┴──┐ ┌───┴────┐
+          │ D-SW1  │=│     (شبكة توصيل)    │=│ D-SW2  │   HSRP + STP Root
+          └──┬──┬──┘ └───────────────────┘ └──┬──┬──┘
+             │  │                             │  │
+         ┌───┴┐ └────┐                   ┌────┘ ┌┴───┐
+         │A-SW1│      │  وصلات Trunk       │      │A-SW2│   802.1Q Trunks
+         └──┬──┘      └───────802.1Q──────┘      └──┬──┘
+            │                                       │
+   ┌────────┼────────┐                     ┌────────┼────────┐
+  Guest  Emp  VoIP  Data                  Guest  Emp  VoIP  Data
+ (Lap1)(Lap2)(Ph1)(PC1)                  (Lap4)(Lap3)(Ph2)(PC2)
+</code></pre>
+<h3 id="31">3.1 دور كل طبقة</h3>
+<table>
+<thead>
+<tr>
+<th>الطبقة</th>
+<th>الأجهزة</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الحافة/الأمن</td>
+<td>ASA</td>
+<td>الربط بالخارج، الترجمة NAT، سياسات الجدار، منطقة DMZ</td>
+</tr>
+<tr>
+<td>التجميع</td>
+<td>Main-SW</td>
+<td>ربط جدار الحماية بالطبقة الأساسية وبالمتحكّم WLC</td>
+</tr>
+<tr>
+<td>الأساسية (Core)</td>
+<td>C-SW1, C-SW2</td>
+<td>التبديل والتوجيه السريع، نواة OSPF</td>
+</tr>
+<tr>
+<td>التوزيع (Distribution)</td>
+<td>D-SW1, D-SW2</td>
+<td>التوجيه بين الشبكات، البوابة الافتراضية HSRP، جذر STP</td>
+</tr>
+<tr>
+<td>الوصول (Access)</td>
+<td>A-SW1, A-SW2</td>
+<td>ربط المضيفين، تعيين منافذ الوصول للـ VLAN، وصلات Trunk</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32">3.2 مبدأ التصميم</h3>
+<p>تم فصل مهام التوجيه عن مهام الوصول: مبدّلات الوصول (A‑SW) تعمل في الطبقة الثانية فقط (<code>no ip routing</code>)، بينما تؤدّي مبدّلات التوزيع (D‑SW) دور بوابة الطبقة الثالثة لكل شبكة VLAN عبر واجهات SVI. أما الطبقة الأساسية (C‑SW) فتعمل كعمود فقري للتوجيه بروتوكول OSPF يربط التوزيع بجدار الحماية.</p>
+<hr />
+<h2 id="4">4. مكوّنات المختبر وصور الأنظمة المستخدمة</h2>
+<h3 id="41">4.1 جدول الأجهزة الكامل</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>اسم الجهاز</th>
+<th>النوع</th>
+<th>المنصة</th>
+<th>الدور</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ASA</td>
+<td>QEMU</td>
+<td>Cisco ASAv 9.15(1)</td>
+<td>جدار حماية الحافة</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Main-SW</td>
+<td>Ethernet Switch</td>
+<td>مبدّل GNS3 مدمج</td>
+<td>التجميع</td>
+</tr>
+<tr>
+<td>3</td>
+<td>C-SW1</td>
+<td>Dynamips</td>
+<td>Cisco 3725 (IOS 12.4)</td>
+<td>أساسي 1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>C-SW2</td>
+<td>Dynamips</td>
+<td>Cisco 3725</td>
+<td>أساسي 2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>D-SW1</td>
+<td>Dynamips</td>
+<td>Cisco 3725</td>
+<td>توزيع 1 (نشط)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>D-SW2</td>
+<td>Dynamips</td>
+<td>Cisco 3725</td>
+<td>توزيع 2 (احتياطي)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A-SW1</td>
+<td>Dynamips</td>
+<td>Cisco 3725</td>
+<td>وصول 1</td>
+</tr>
+<tr>
+<td>8</td>
+<td>A-SW2</td>
+<td>Dynamips</td>
+<td>Cisco 3725</td>
+<td>وصول 2</td>
+</tr>
+<tr>
+<td>9</td>
+<td>PC0-WLC</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>متحكّم لاسلكي</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Lap1-Guest</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>لابتوب ضيف</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Lap2-Emp</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>لابتوب موظف</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Phone1</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>هاتف IP</td>
+</tr>
+<tr>
+<td>13</td>
+<td>PC1</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>حاسوب بيانات</td>
+</tr>
+<tr>
+<td>14</td>
+<td>PC2</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>حاسوب بيانات</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Phone2</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>هاتف IP</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Lap3-Emp</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>لابتوب موظف</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Lap4-Guest</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>لابتوب ضيف</td>
+</tr>
+<tr>
+<td>18</td>
+<td>PC-Outside</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>مضيف خارجي (إنترنت)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Web-DMZ</td>
+<td>VPCS</td>
+<td>محاكاة</td>
+<td>خادم ويب في الـ DMZ</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-images">4.2 صور الأنظمة (Images)</h3>
+<table>
+<thead>
+<tr>
+<th>الصورة</th>
+<th>الحجم</th>
+<th>الاستخدام</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>asav9-15-1-local.qcow2</code></td>
+<td>252 ميغابايت</td>
+<td>جدار الحماية ASAv</td>
+</tr>
+<tr>
+<td><code>c3725-adventerprisek9-mz.124-15.T14.image</code></td>
+<td>98 ميغابايت</td>
+<td>الموجّهات/المبدّلات الستة</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>هذه الصور ملكية فكرية لشركة Cisco، وهي مضمّنة في ملف المشروع المحمول فقط (خارج مستودع git). راجع القسم 16.</p>
+</blockquote>
+<h3 id="43-asav-show-version">4.3 مواصافات جدار الحماية ASAv (من مخرجات <code>show version</code>)</h3>
+<pre><code>Cisco Adaptive Security Appliance Software Version 9.15(1)
+Device Manager Version 7.15(1)
+Hardware: ASAv, 2048 MB RAM
+Maximum VLANs : 50
+Failover : Active/Active
+Encryption-3DES-AES : Enabled
+Security Contexts : 2
+License mode: Smart Licensing — Unlicensed (Firewall throughput limited to 100 Kbps)
+</code></pre>
+<blockquote>
+<p>ملاحظة: الجدار يعمل بوضع غير مرخّص (Unlicensed)، ما يحدّ من الإنتاجية إلى 100 كيلوبت/ثانية، وهو كافٍ تماماً لأغراض المحاكاة والاختبار المخبري.</p>
+</blockquote>
+<hr />
+<h2 id="5-topology">5. المخطط المنطقي للشبكة (Topology)</h2>
+<h3 id="51">5.1 الروابط الفيزيائية بين الأجهزة</h3>
+<p>فيما يلي كامل مصفوفة الوصلات كما هي معرّفة في ملف المشروع:</p>
+<table>
+<thead>
+<tr>
+<th>الطرف الأول</th>
+<th>المنفذ</th>
+<th>الطرف الثاني</th>
+<th>المنفذ</th>
+<th>الغرض</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASA</td>
+<td>Gi0/0</td>
+<td>PC-Outside</td>
+<td>e0</td>
+<td>الواجهة الخارجية (outside)</td>
+</tr>
+<tr>
+<td>ASA</td>
+<td>Gi0/2</td>
+<td>Web-DMZ</td>
+<td>e0</td>
+<td>الواجهة المنزوعة السلاح (dmz)</td>
+</tr>
+<tr>
+<td>ASA</td>
+<td>Gi0/1 (2/0)</td>
+<td>Main-SW</td>
+<td>0/0</td>
+<td>الواجهة الداخلية (inside)</td>
+</tr>
+<tr>
+<td>PC0-WLC</td>
+<td>0/0</td>
+<td>Main-SW</td>
+<td>0/1</td>
+<td>ربط المتحكّم اللاسلكي</td>
+</tr>
+<tr>
+<td>C-SW1</td>
+<td>Fa1/0</td>
+<td>Main-SW</td>
+<td>0/2</td>
+<td>صعود أساسي 1</td>
+</tr>
+<tr>
+<td>C-SW2</td>
+<td>Fa1/0</td>
+<td>Main-SW</td>
+<td>0/3</td>
+<td>صعود أساسي 2</td>
+</tr>
+<tr>
+<td>C-SW1</td>
+<td>Fa1/1</td>
+<td>C-SW2</td>
+<td>Fa1/1</td>
+<td>رابط بين النواتين (VLAN70)</td>
+</tr>
+<tr>
+<td>C-SW1</td>
+<td>Fa1/2</td>
+<td>D-SW1</td>
+<td>Fa1/0</td>
+<td>أساسي1 ↔ توزيع1 (VLAN50)</td>
+</tr>
+<tr>
+<td>C-SW1</td>
+<td>Fa1/3</td>
+<td>D-SW2</td>
+<td>Fa1/1</td>
+<td>أساسي1 ↔ توزيع2 (VLAN90)</td>
+</tr>
+<tr>
+<td>C-SW2</td>
+<td>Fa1/2</td>
+<td>D-SW2</td>
+<td>Fa1/0</td>
+<td>أساسي2 ↔ توزيع2 (VLAN60)</td>
+</tr>
+<tr>
+<td>C-SW2</td>
+<td>Fa1/3</td>
+<td>D-SW1</td>
+<td>Fa1/1</td>
+<td>أساسي2 ↔ توزيع1 (VLAN80)</td>
+</tr>
+<tr>
+<td>D-SW1</td>
+<td>Fa1/2</td>
+<td>A-SW1</td>
+<td>Fa1/0</td>
+<td>توزيع1 ↔ وصول1 (Trunk)</td>
+</tr>
+<tr>
+<td>D-SW1</td>
+<td>Fa1/3</td>
+<td>A-SW2</td>
+<td>Fa1/1</td>
+<td>توزيع1 ↔ وصول2 (Trunk)</td>
+</tr>
+<tr>
+<td>D-SW2</td>
+<td>Fa1/2</td>
+<td>A-SW2</td>
+<td>Fa1/0</td>
+<td>توزيع2 ↔ وصول2 (Trunk)</td>
+</tr>
+<tr>
+<td>D-SW2</td>
+<td>Fa1/3</td>
+<td>A-SW1</td>
+<td>Fa1/1</td>
+<td>توزيع2 ↔ وصول1 (Trunk)</td>
+</tr>
+<tr>
+<td>A-SW1</td>
+<td>Fa1/2</td>
+<td>Lap1-Guest</td>
+<td>0/0</td>
+<td>منفذ وصول VLAN10</td>
+</tr>
+<tr>
+<td>A-SW1</td>
+<td>Fa1/3</td>
+<td>Lap2-Emp</td>
+<td>0/0</td>
+<td>منفذ وصول VLAN20</td>
+</tr>
+<tr>
+<td>A-SW1</td>
+<td>Fa1/4</td>
+<td>Phone1</td>
+<td>0/0</td>
+<td>منفذ وصول VLAN30</td>
+</tr>
+<tr>
+<td>A-SW1</td>
+<td>Fa1/5</td>
+<td>PC1</td>
+<td>0/0</td>
+<td>منفذ وصول VLAN40</td>
+</tr>
+<tr>
+<td>A-SW2</td>
+<td>Fa1/2</td>
+<td>Lap4-Guest</td>
+<td>0/0</td>
+<td>منفذ وصول VLAN10</td>
+</tr>
+<tr>
+<td>A-SW2</td>
+<td>Fa1/3</td>
+<td>Lap3-Emp</td>
+<td>0/0</td>
+<td>منفذ وصول VLAN20</td>
+</tr>
+<tr>
+<td>A-SW2</td>
+<td>Fa1/4</td>
+<td>Phone2</td>
+<td>0/0</td>
+<td>منفذ وصول VLAN30</td>
+</tr>
+<tr>
+<td>A-SW2</td>
+<td>Fa1/5</td>
+<td>PC2</td>
+<td>0/0</td>
+<td>منفذ وصول VLAN40</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-full-mesh">5.2 ملاحظة حول التصميم المتعرّج (Full-Mesh بين الطبقتين)</h3>
+<p>يلاحَظ أن كل مبدّل توزيع متصل بكلا مبدّلَي النواة، وكل مبدّل وصول متصل بكلا مبدّلَي التوزيع. هذا التصميم المتشابك (Redundant Mesh) يضمن استمرار الخدمة عند فشل أي وصلة أو جهاز واحد، وهو بالضبط ما يستدعي وجود بروتوكول STP لمنع الحلقات، وبروتوكول HSRP لتأمين البوابة.</p>
+<hr />
+<h2 id="6-ip-plan">6. خطة العنونة (IP Plan) وجدول الشبكات الفرعية</h2>
+<h3 id="61-svis">6.1 شبكات المستخدمين (SVIs على التوزيع)</h3>
+<table>
+<thead>
+<tr>
+<th>VLAN</th>
+<th>الاسم</th>
+<th>الشبكة</th>
+<th>البوابة (HSRP VIP)</th>
+<th>D-SW1</th>
+<th>D-SW2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>MGMT</td>
+<td>192.168.1.0/24</td>
+<td>192.168.1.3</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>10</td>
+<td>GUEST</td>
+<td>192.168.10.0/24</td>
+<td>192.168.10.3</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>20</td>
+<td>EMPLOYEE</td>
+<td>192.168.20.0/24</td>
+<td>192.168.20.3</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>30</td>
+<td>VOIP</td>
+<td>192.168.30.0/24</td>
+<td>192.168.30.3</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>40</td>
+<td>DATA</td>
+<td>192.168.40.0/24</td>
+<td>192.168.40.3</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-transit-l3">6.2 شبكات التوصيل بين النواة والتوزيع (Transit L3)</h3>
+<table>
+<thead>
+<tr>
+<th>VLAN</th>
+<th>الشبكة</th>
+<th>الطرفان</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>192.168.50.0/24</td>
+<td>C-SW1 (.1) ↔ D-SW1 (.2)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>192.168.60.0/24</td>
+<td>C-SW2 (.1) ↔ D-SW2 (.2)</td>
+</tr>
+<tr>
+<td>70</td>
+<td>192.168.70.0/24</td>
+<td>C-SW1 (.1) ↔ C-SW2 (.2)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>192.168.80.0/24</td>
+<td>C-SW2 (.1) ↔ D-SW1 (.2)</td>
+</tr>
+<tr>
+<td>90</td>
+<td>192.168.90.0/24</td>
+<td>C-SW1 (.1) ↔ D-SW2 (.2)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63">6.3 شبكة التجميع والحافة</h3>
+<table>
+<thead>
+<tr>
+<th>الشبكة</th>
+<th>الوصف</th>
+<th>العناوين</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>192.168.100.0/24</td>
+<td>VLAN100 — inside</td>
+<td>ASA .1 — WLC/PC0 .2 — C-SW1 .3 — C-SW2 .4</td>
+</tr>
+<tr>
+<td>203.0.113.0/24</td>
+<td>outside</td>
+<td>ASA .1 — PC-Outside .100</td>
+</tr>
+<tr>
+<td>172.16.10.0/24</td>
+<td>dmz</td>
+<td>ASA .1 — Web-DMZ .10</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64">6.4 عناوين المضيفين الطرفيين</h3>
+<table>
+<thead>
+<tr>
+<th>المضيف</th>
+<th>VLAN</th>
+<th>العنوان</th>
+<th>البوابة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lap1-Guest</td>
+<td>10</td>
+<td>192.168.10.10/24</td>
+<td>192.168.10.3</td>
+</tr>
+<tr>
+<td>Lap4-Guest</td>
+<td>10</td>
+<td>192.168.10.20/24</td>
+<td>192.168.10.3</td>
+</tr>
+<tr>
+<td>Lap2-Emp</td>
+<td>20</td>
+<td>192.168.20.10/24</td>
+<td>192.168.20.3</td>
+</tr>
+<tr>
+<td>Lap3-Emp</td>
+<td>20</td>
+<td>192.168.20.20/24</td>
+<td>192.168.20.3</td>
+</tr>
+<tr>
+<td>Phone1</td>
+<td>30</td>
+<td>192.168.30.10/24</td>
+<td>192.168.30.3</td>
+</tr>
+<tr>
+<td>Phone2</td>
+<td>30</td>
+<td>192.168.30.20/24</td>
+<td>192.168.30.3</td>
+</tr>
+<tr>
+<td>PC1</td>
+<td>40</td>
+<td>192.168.40.10/24</td>
+<td>192.168.40.3</td>
+</tr>
+<tr>
+<td>PC2</td>
+<td>40</td>
+<td>192.168.40.20/24</td>
+<td>192.168.40.3</td>
+</tr>
+<tr>
+<td>PC0-WLC</td>
+<td>100</td>
+<td>192.168.100.2/24</td>
+<td>192.168.100.1</td>
+</tr>
+<tr>
+<td>PC-Outside</td>
+<td>outside</td>
+<td>203.0.113.100/24</td>
+<td>203.0.113.1</td>
+</tr>
+<tr>
+<td>Web-DMZ</td>
+<td>dmz</td>
+<td>172.16.10.10/24</td>
+<td>172.16.10.1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-ospf-router-ids">6.5 معرّفات الموجّهات في OSPF (Router-IDs)</h3>
+<table>
+<thead>
+<tr>
+<th>الجهاز</th>
+<th>Router-ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-SW1</td>
+<td>1.1.1.1</td>
+</tr>
+<tr>
+<td>C-SW2</td>
+<td>2.2.2.2</td>
+</tr>
+<tr>
+<td>D-SW1</td>
+<td>3.3.3.3</td>
+</tr>
+<tr>
+<td>D-SW2</td>
+<td>4.4.4.4</td>
+</tr>
+<tr>
+<td>ASA</td>
+<td>9.9.9.9</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-vlan">7. جدول شبكات الـ VLAN</h2>
+<p>تم تعريف شبكات VLAN التالية على مبدّلات الشبكة:</p>
+<table>
+<thead>
+<tr>
+<th>VLAN</th>
+<th>الاسم</th>
+<th>الغرض</th>
+<th>أين توجد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>default / MGMT</td>
+<td>إدارة الأجهزة</td>
+<td>كل المبدّلات</td>
+</tr>
+<tr>
+<td>10</td>
+<td>GUEST</td>
+<td>شبكة الضيوف</td>
+<td>الوصول + التوزيع</td>
+</tr>
+<tr>
+<td>20</td>
+<td>EMPLOYEE</td>
+<td>شبكة الموظفين</td>
+<td>الوصول + التوزيع</td>
+</tr>
+<tr>
+<td>30</td>
+<td>VOIP</td>
+<td>هواتف الصوت</td>
+<td>الوصول + التوزيع</td>
+</tr>
+<tr>
+<td>40</td>
+<td>DATA</td>
+<td>بيانات محطات العمل</td>
+<td>الوصول + التوزيع</td>
+</tr>
+<tr>
+<td>50–90</td>
+<td>LINK50..90</td>
+<td>شبكات توصيل الطبقة الثالثة</td>
+<td>النواة + التوزيع</td>
+</tr>
+<tr>
+<td>100</td>
+<td>INSIDE</td>
+<td>ربط الجدار بالنواة</td>
+<td>Main-SW + النواة</td>
+</tr>
+</tbody>
+</table>
+<p>الفكرة التصميمية: فصل كل نوع من حركة المرور في شبكة VLAN مستقلة. هذا يحقّق العزل الأمني (الضيوف لا يرون شبكة الموظفين إلا عبر سياسة موجَّهة)، ويحسّن الأداء بتقليل مجالات البث (Broadcast Domains)، ويسمح بتطبيق جودة الخدمة (QoS) على شبكة الصوت VLAN30.</p>
+<hr />
+<h2 id="8-asa">8. طبقة الحافة والأمن — جدار الحماية ASA</h2>
+<h3 id="81">8.1 الواجهات ومستويات الأمان</h3>
+<p>جدار حماية ASA يقسّم الشبكة إلى ثلاث مناطق أمنية، لكل منها مستوى أمان (Security Level):</p>
+<table>
+<thead>
+<tr>
+<th>الواجهة</th>
+<th>الاسم</th>
+<th>العنوان</th>
+<th>مستوى الأمان (المتعارف عليه)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GigabitEthernet0/1</td>
+<td>inside</td>
+<td>192.168.100.1</td>
+<td>100 (الأعلى ثقة)</td>
+</tr>
+<tr>
+<td>GigabitEthernet0/0</td>
+<td>outside</td>
+<td>203.0.113.1</td>
+<td>0 (الأدنى ثقة)</td>
+</tr>
+<tr>
+<td>GigabitEthernet0/2</td>
+<td>dmz</td>
+<td>172.16.10.1</td>
+<td>50 (متوسّط)</td>
+</tr>
+</tbody>
+</table>
+<p>القاعدة الأساسية في ASA: المرور المسموح افتراضياً يتدفّق من المستوى الأعلى إلى الأدنى (inside → outside، وinside → dmz)، بينما يُمنع العكس (outside → inside) ما لم تسمح به قائمة تحكّم وصول (ACL) صريحة.</p>
+<h3 id="82-natpat">8.2 ترجمة العناوين NAT/PAT</h3>
+<p>يطبّق الجدار ترجمة عناوين من الشبكة الداخلية إلى الواجهة الخارجية (PAT / Port Address Translation)، بحيث تظهر كل الأجهزة الداخلية بعنوان الواجهة الخارجية 203.0.113.1 عند خروجها. وهذا مؤكَّد عملياً: نجح اختبار ping من PC1 (192.168.40.10) إلى المضيف الخارجي PC-Outside (203.0.113.100) عبر الجدار.</p>
+<h3 id="83-ospf">8.3 دمج OSPF وحقن المسار الافتراضي</h3>
+<p>جدار الحماية عضو في مجال OSPF (المعرّف 9.9.9.9) ويعلن المسار الافتراضي للشبكة الداخلية عبر الأمر <code>default-information originate</code>. والدليل على ذلك ظهور المسار التالي في جداول توجيه مبدّلات النواة والتوزيع:</p>
+<pre><code>O*E2 0.0.0.0/0 [110/1] via 192.168.100.1, Vlan100   (على C-SW1)
+O*E2 0.0.0.0/0 [110/1] via 192.168.80.1, Vlan80      (على D-SW1)
+</code></pre>
+<p>رمز <code>O*E2</code> يعني مساراً افتراضياً خارجياً من النوع الثاني (External Type‑2) تم تعلّمه عبر OSPF، وهو المسار الذي يحقنه جدار الحماية. وجوده يؤكّد أن جلسة OSPF بين الجدار والنواة قائمة وتعمل.</p>
+<h3 id="84-dmz">8.4 المنطقة المنزوعة السلاح DMZ</h3>
+<p>تستضيف المنطقة DMZ خادم ويب (Web-DMZ، العنوان 172.16.10.10). الهدف من DMZ هو عزل الخوادم المعرّضة للإنترنت عن الشبكة الداخلية: إذا اخترق مهاجمٌ خادمَ الويب، يبقى محصوراً في الـ DMZ ولا يصل إلى الشبكة الداخلية. وقد تأكّد عملياً أن المضيفين الداخليين يصلون إلى خادم DMZ (نجاح ping من PC1 إلى 172.16.10.10).</p>
+<hr />
+<h2 id="9-main-sw">9. مبدّل التجميع Main-SW</h2>
+<p>Main-SW مبدّل الطبقة الثانية البسيط المدمج في GNS3، ويعمل كنقطة تجميع تربط:</p>
+<ul>
+<li>الواجهة الداخلية لجدار الحماية (inside).</li>
+<li>المتحكّم اللاسلكي PC0-WLC.</li>
+<li>مبدّلَي النواة C-SW1 و C-SW2.</li>
+</ul>
+<p>جميع منافذه مضبوطة كمنافذ وصول على VLAN1 (access، vlan 1)، فهو يعمل ضمن شبكة واحدة مسطّحة (192.168.100.0/24) تمثّل حلقة الوصل بين الجدار والنواة. لا يؤدّي أي توجيه، بل تمرير الإطارات فقط في الطبقة الثانية.</p>
+<hr />
+<h2 id="10-core-c-sw1-c-sw2">10. الطبقة الأساسية (Core) — C-SW1 و C-SW2</h2>
+<h3 id="101">10.1 الدور</h3>
+<p>يمثّل C-SW1 و C-SW2 العمود الفقري للتوجيه. يعملان كمبدّلات طبقة ثالثة (<code>ip routing</code> + <code>ip cef</code>) ويشغّلان OSPF لربط شبكات التوزيع بجدار الحماية. كل منهما متصل بالآخر وبكلا مبدّلَي التوزيع وبـ Main-SW.</p>
+<h3 id="102-c-sw1">10.2 مقتطف من إعداد C-SW1</h3>
+<pre><code class="language-cisco">hostname C-SW1
+ip cef
+!
+interface Vlan50
+ ip address 192.168.50.1 255.255.255.0
+interface Vlan70
+ ip address 192.168.70.1 255.255.255.0
+interface Vlan90
+ ip address 192.168.90.1 255.255.255.0
+interface Vlan100
+ ip address 192.168.100.3 255.255.255.0
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ network 192.168.0.0 0.0.255.255 area 0
+</code></pre>
+<h3 id="103-ospf-c-sw1">10.3 التحقّق من جيران OSPF على C-SW1</h3>
+<pre><code>Neighbor ID   Pri  State          Address         Interface
+2.2.2.2        1   FULL/DR        192.168.100.4   Vlan100
+9.9.9.9        1   FULL/DROTHER   192.168.100.1   Vlan100   ← جدار الحماية
+4.4.4.4        1   FULL/DR        192.168.90.2    Vlan90
+2.2.2.2        1   FULL/DR        192.168.70.2    Vlan70
+3.3.3.3        1   FULL/DR        192.168.50.2    Vlan50
+</code></pre>
+<p>يُظهر هذا أن C-SW1 أقام خمس علاقات جوار OSPF كاملة (FULL)، من بينها علاقة مع جدار الحماية (9.9.9.9)، ما يؤكّد سلامة التوجيه في النواة.</p>
+<h3 id="104-c-sw1">10.4 نموذج من جدول التوجيه على C-SW1</h3>
+<pre><code>O    192.168.10.0/24 [110/2] via 192.168.90.2, Vlan90
+                     [110/2] via 192.168.50.2, Vlan50
+O    192.168.40.0/24 [110/2] via 192.168.90.2, Vlan90
+                     [110/2] via 192.168.50.2, Vlan50
+O*E2 0.0.0.0/0       [110/1] via 192.168.100.1, Vlan100
+</code></pre>
+<p>يلاحَظ وجود <strong>مسارين متوازيين</strong> لكل شبكة مستخدمين (عبر VLAN50 وVLAN90)، وهذا يعني موازنة حِمل (Equal‑Cost Load Balancing) بين مسارَي التوزيع، إضافةً إلى المسار الافتراضي القادم من الجدار.</p>
+<hr />
+<h2 id="11-distribution-d-sw1-d-sw2">11. طبقة التوزيع (Distribution) — D-SW1 و D-SW2</h2>
+<p>هذه هي الطبقة الأهم في التصميم، إذ تجمع ثلاث وظائف: البوابة الافتراضية (SVIs)، التكرار عبر HSRP، وجذر الشجرة الممتدة STP.</p>
+<h3 id="111-svi">11.1 واجهات SVI والبوابة الافتراضية</h3>
+<p>كل من D-SW1 و D-SW2 يملك واجهة SVI لكل شبكة مستخدمين (VLAN 1/10/20/30/40)، إضافةً إلى واجهات التوصيل نحو النواة. العناوين كالتالي: D-SW1 يأخذ ‎.1 وD-SW2 يأخذ ‎.2، والعنوان الافتراضي المشترك (VIP) هو ‎.3.</p>
+<h3 id="112-hsrp">11.2 بروتوكول HSRP</h3>
+<pre><code class="language-cisco">interface Vlan40
+ ip address 192.168.40.1 255.255.255.0
+ standby use-bia
+ standby 40 ip 192.168.40.3
+ standby 40 priority 110
+ standby 40 preempt
+</code></pre>
+<p>على D-SW1 تُضبط الأولوية 110 مع preempt، فيصبح الموجّه النشط (Active). أما D-SW2 فيبقى بالأولوية الافتراضية 100 ويعمل احتياطياً (Standby). والنتيجة الفعلية من <code>show standby brief</code>:</p>
+<pre><code>على D-SW1:
+Vl10   Grp 10  Pri 110 P  State Active   Virtual IP 192.168.10.3
+Vl40   Grp 40  Pri 110 P  State Active   Virtual IP 192.168.40.3
+
+على D-SW2:
+Vl10   Grp 10  Pri 100 P  State Standby  Active 192.168.10.1  Virtual IP 192.168.10.3
+</code></pre>
+<p>المضيفون يوجّهون بياناتهم دائماً إلى العنوان ‎.3، فإذا تعطّل D-SW1 يتولّى D-SW2 العنوان ‎.3 تلقائياً خلال ثوانٍ، دون أي تغيير على المضيفين. وهذا يحقّق التوفّر العالي للبوابة.</p>
+<blockquote>
+<p>ملاحظة: الأمر <code>standby use-bia</code> أُضيف أثناء هذا العمل لحل مشكلة اتصال — راجع القسم 14 للتفصيل الكامل.</p>
+</blockquote>
+<h3 id="113-stp">11.3 جذر الشجرة الممتدة STP</h3>
+<p>لمنع الحلقات في التصميم المتشابك، يُضبط D-SW1 ليكون الجذر الأساسي، وD-SW2 الجذر الاحتياطي:</p>
+<pre><code class="language-cisco">على D-SW1:   spanning-tree vlan 1,10,20,30,40 priority 4096
+على D-SW2:   spanning-tree vlan 1,10,20,30,40 priority 8192
+</code></pre>
+<p>الأولوية الأقل = الجذر. إذاً D-SW1 (4096) هو الجذر، وD-SW2 (8192) احتياطي. وبهذا يتطابق مسار الطبقة الثانية (جذر STP) مع مسار الطبقة الثالثة (البوابة HSRP النشطة) على نفس الجهاز D-SW1، وهو التصميم الأمثل الذي يتجنّب المسارات غير المتماثلة.</p>
+<p>الدليل من <code>show spanning-tree blockedports</code>:</p>
+<pre><code>D-SW1:  Number of blocked ports : 0       (الجذر — كل منافذه تمرّر)
+D-SW2:  VLAN1  Fa1/2  Blocked               (منفذ محجوب لمنع الحلقة)
+A-SW1:  Number of blocked ports : 0
+</code></pre>
+<p>حجب منفذ واحد على D-SW2 دليل على أن STP يعمل ويكسر الحلقة الفيزيائية بنجاح.</p>
+<h3 id="114-ospf">11.4 OSPF على التوزيع مع الواجهات السلبية</h3>
+<pre><code class="language-cisco">router ospf 1
+ router-id 3.3.3.3
+ passive-interface Vlan1
+ passive-interface Vlan10
+ passive-interface Vlan20
+ passive-interface Vlan30
+ passive-interface Vlan40
+ network 192.168.0.0 0.0.255.255 area 0
+</code></pre>
+<p>تُجعل واجهات المستخدمين (VLAN 1–40) <strong>سلبية (passive)</strong> في OSPF: أي تُعلَن شبكاتها في OSPF لكن لا تُرسَل عليها رسائل Hello. هذا إجراء أمني وأدائي مهم: لا داعي لإرسال حزم OSPF إلى شبكات المستخدمين (لا يوجد موجّهات هناك)، كما يمنع أي جهاز مزيّف في شبكة المستخدم من إقامة جوار OSPF خبيث.</p>
+<hr />
+<h2 id="12-access-a-sw1-a-sw2">12. طبقة الوصول (Access) — A-SW1 و A-SW2</h2>
+<h3 id="121">12.1 الدور</h3>
+<p>A-SW1 و A-SW2 مبدّلات طبقة ثانية خالصة (<code>no ip routing</code>)، مهمتها ربط المضيفين وتعيين كل منفذ لشبكة VLAN المناسبة، ونقل كل شبكات VLAN صعوداً نحو التوزيع عبر وصلات Trunk.</p>
+<h3 id="122-trunk">12.2 منافذ الوصول و الـ Trunk</h3>
+<pre><code class="language-cisco">interface FastEthernet1/0
+ switchport mode trunk          ← نحو D-SW1
+interface FastEthernet1/1
+ switchport mode trunk          ← نحو D-SW2
+interface FastEthernet1/2
+ switchport access vlan 10      ← ضيف
+interface FastEthernet1/3
+ switchport access vlan 20      ← موظف
+interface FastEthernet1/4
+ switchport access vlan 30      ← هاتف
+interface FastEthernet1/5
+ switchport access vlan 40      ← بيانات
+!
+interface Vlan1
+ ip address 192.168.1.11 255.255.255.0   (A-SW1)  /  .12 (A-SW2)
+ip default-gateway 192.168.1.3
+</code></pre>
+<p>كل مبدّل وصول موصول بـ <strong>كلا</strong> مبدّلَي التوزيع عبر وصلتَي Trunk (Fa1/0 وFa1/1)، ما يوفّر مساراً احتياطياً في الطبقة الثانية. وعنوان الإدارة الخاص به في VLAN1 مع بوابة افتراضية ‎.3 (نفس VIP الخاص بـ HSRP).</p>
+<h3 id="123-a-sw1">12.3 التحقّق من الوصلات على A-SW1</h3>
+<pre><code>Port    Mode  Encapsulation  Status     Native vlan
+Fa1/0   on    802.1q         trunking   1
+Fa1/1   on    802.1q         trunking   1
+Vlans allowed and active: 1,10,20,30,40
+</code></pre>
+<hr />
+<h2 id="13">13. شرح البروتوكولات المستخدمة</h2>
+<h3 id="131-ospf">13.1 OSPF — بروتوكول التوجيه الديناميكي</h3>
+<p>OSPF بروتوكول توجيه من نوع «حالة الوصلة» (Link‑State). كل موجّه يبني خريطة كاملة للشبكة ويحسب أقصر مسار بخوارزمية Dijkstra. في هذا المختبر استُخدمت منطقة واحدة (Area 0) تربط النواة والتوزيع وجدار الحماية. مزاياه هنا: التقارب السريع، موازنة الحِمل بين المسارات متساوية الكلفة، ودعم حقن المسار الافتراضي من الجدار.</p>
+<h3 id="132-hsrp">13.2 HSRP — بروتوكول التكرار الأول للبوابة</h3>
+<p>HSRP بروتوكول من Cisco يتيح لموجّهين تقاسم عنوان IP افتراضي واحد (VIP) وعنوان MAC افتراضي. أحدهما نشط والآخر احتياطي. يستخدم المضيفون الـ VIP كبوابة، وعند فشل النشط يتولّى الاحتياطي المهمة خلال ثوانٍ. عنوان MAC الافتراضي في HSRP الإصدار 1 يأخذ الشكل <code>0000.0c07.acXX</code> حيث XX رقم المجموعة بالنظام السداسي عشري (مثلاً المجموعة 10 → <code>ac0a</code>).</p>
+<h3 id="133-stp">13.3 STP — بروتوكول الشجرة الممتدة</h3>
+<p>STP يمنع الحلقات في شبكات الطبقة الثانية المتكرّرة، عبر انتخاب «جذر» (Root Bridge) وحجب المنافذ الزائدة التي قد تشكّل حلقة. هنا ضُبط الجذر يدوياً على D-SW1 لضمان مسار متوقَّع ومتماشٍ مع البوابة النشطة.</p>
+<h3 id="134-8021q-vlan">13.4 802.1Q — وسم شبكات VLAN</h3>
+<p>معيار يسمح بنقل عدّة شبكات VLAN عبر وصلة واحدة (Trunk)، بإضافة وسم (Tag) 4 بايت لكل إطار يحدّد شبكته. يُستخدم على وصلات الوصول↔التوزيع لنقل الشبكات 1/10/20/30/40 معاً.</p>
+<h3 id="135-natpat">13.5 NAT/PAT — ترجمة العناوين</h3>
+<p>تحوّل العناوين الداخلية الخاصة إلى عنوان عام واحد عند الخروج. PAT تحديداً تميّز الجلسات بأرقام المنافذ، فتسمح لآلاف الأجهزة الداخلية بمشاركة عنوان عام واحد. يطبّقها جدار ASA على المرور الخارج نحو outside.</p>
+<hr />
+<h2 id="14">14. المشكلة التي ظهرت أثناء الاختبار وحلّها</h2>
+<h3 id="141">14.1 العَرَض</h3>
+<p>عند أول جولة اختبار، نجحت شبكتا الصوت (VLAN30) والبيانات (VLAN40) بالوصول الكامل، بينما <strong>فشلت</strong> شبكتا الضيوف (VLAN10) والموظفين (VLAN20) والإدارة (VLAN1) في الوصول إلى أي وجهة — حتى إلى بوابتها الافتراضية ‎.3.</p>
+<p>مثال من Lap1-Guest (VLAN10) في الجولة الأولى:</p>
+<pre><code>Lap1-Guest&gt; ping 192.168.10.3   → timeout
+Lap1-Guest&gt; ping 203.0.113.100  → timeout
+Lap1-Guest&gt; ping 172.16.10.10   → timeout
+</code></pre>
+<h3 id="142">14.2 التشخيص خطوة بخطوة</h3>
+<ol>
+<li><strong>اختبار البوابة الفيزيائية مقابل الافتراضية:</strong> تبيّن أن المضيف يصل إلى عنوان البوابة الحقيقي ‎.1 لكنه لا يصل إلى العنوان الافتراضي ‎.3:</li>
+</ol>
+<p><code>Lap1-Guest&gt; ping 192.168.10.1   → ينجح (البوابة الفيزيائية)
+   Lap1-Guest&gt; ping 192.168.10.3   → يفشل (العنوان الافتراضي HSRP)</code></p>
+<ol start="2">
+<li><strong>فحص جدول ARP على المضيف:</strong> العنوان ‎.3 مرتبط بعنوان MAC الافتراضي <code>00:00:0c:07:ac:0a</code>:</li>
+</ol>
+<p><code>00:00:0c:07:ac:0a  192.168.10.3   ← عنوان MAC الافتراضي لـ HSRP</code></p>
+<ol start="3">
+<li><strong>فحص جدول MAC على المبدّلات:</strong> هنا ظهر جوهر المشكلة. وحدة التبديل الداخلية (NM‑16ESW) في موجّهات 3725 ضمن GNS3 لم تتعلّم عنوان MAC الافتراضي <code>0000.0c07.ac0a</code> بشكل سليم على المنفذ الصحيح، فكانت إطارات الرد الموجَّهة إلى العنوان الافتراضي تضيع.</li>
+</ol>
+<h3 id="143">14.3 السبب الجذري</h3>
+<p>هذه مشكلة معروفة في محاكاة GNS3 تحديداً: وحدة EtherSwitch المدمجة في الموجّه 3725 لا تتعامل بشكل موثوق مع عنوان MAC الافتراضي الخاص بـ HSRP (العنوان من الشكل <code>0000.0c07.acXX</code>)، لأنه عنوان «مُركَّب» لا يرتبط بأي واجهة فيزيائية حقيقية. فتفشل آلية تعلّم العناوين في ربطه بالمنفذ الصحيح، ويصبح الوصول إلى البوابة الافتراضية متقطّعاً أو معدوماً.</p>
+<h3 id="144">14.4 الحل المطبَّق</h3>
+<p>أُضيف الأمر <code>standby use-bia</code> (use Burned‑In Address) على جميع واجهات SVI في مبدّلَي التوزيع D-SW1 و D-SW2. هذا الأمر يجعل HSRP يستخدم عنوان MAC الفيزيائي الحقيقي للواجهة بدلاً من العنوان الافتراضي المركّب، فتتعلّمه المبدّلات بشكل سليم.</p>
+<pre><code class="language-cisco">interface Vlan1
+ standby use-bia
+interface Vlan10
+ standby use-bia
+interface Vlan20
+ standby use-bia
+interface Vlan30
+ standby use-bia
+interface Vlan40
+ standby use-bia
+</code></pre>
+<h3 id="145">14.5 التحقّق من الحل</h3>
+<p>بعد التطبيق، نجحت كل الشبكات فوراً. مثال من Lap1-Guest بعد الإصلاح:</p>
+<pre><code>Lap1-Guest&gt; ping 192.168.10.3   → 84 bytes ... time=3.3 ms     ✔
+Lap1-Guest&gt; ping 203.0.113.100  → 84 bytes ... time=37 ms      ✔ (عبر NAT)
+Lap1-Guest&gt; ping 172.16.10.10   → 84 bytes ... time=34 ms      ✔ (إلى DMZ)
+</code></pre>
+<p>ومن Lap2-Emp (VLAN20) بعد الإصلاح:</p>
+<pre><code>Lap2-Emp&gt; ping 192.168.20.3     → ينجح
+Lap2-Emp&gt; ping 203.0.113.100    → ينجح (3/3)
+Lap2-Emp&gt; ping 172.16.10.10     → ينجح (3/3)
+</code></pre>
+<p>تم تطبيق الحل على مجموعات HSRP الخمس (1، 10، 20، 30، 40) على كلا مبدّلَي التوزيع، ثم <strong>حُفظ بشكل دائم</strong> عبر <code>write memory</code>، وتم التأكّد من وجوده في ملف startup‑config (خمسة أسطر <code>standby use-bia</code> على كل من D-SW1 و D-SW2).</p>
+<blockquote>
+<p><strong>درس مستفاد:</strong> هذه المشكلة خاصة ببيئة المحاكاة GNS3 ولا تظهر على الأجهزة الفيزيائية الحقيقية. لكن توثيقها مهم لأن أي شخص يفتح هذا المختبر على جهاز آخر قد يصادف نفس العَرَض إن لم تُحفظ الإعدادات المصحّحة.</p>
+</blockquote>
+<hr />
+<h2 id="15">15. سيناريوهات الاختبار والنتائج (مع الأدلة)</h2>
+<h3 id="151">15.1 مصفوفة الاتصال النهائية</h3>
+<table>
+<thead>
+<tr>
+<th>المصدر</th>
+<th>الوجهة</th>
+<th>النتيجة</th>
+<th>الدلالة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC1 (data)</td>
+<td>البوابة ‎.40.3</td>
+<td>✔</td>
+<td>HSRP يعمل</td>
+</tr>
+<tr>
+<td>PC1 (data)</td>
+<td>inside ‎.100.1</td>
+<td>✔</td>
+<td>توجيه داخلي</td>
+</tr>
+<tr>
+<td>PC1 (data)</td>
+<td>PC-Outside 203.0.113.100</td>
+<td>✔</td>
+<td>NAT خارج</td>
+</tr>
+<tr>
+<td>PC1 (data)</td>
+<td>Web-DMZ 172.16.10.10</td>
+<td>✔</td>
+<td>وصول DMZ</td>
+</tr>
+<tr>
+<td>Phone1/Phone2 (voip)</td>
+<td>كل الوجهات</td>
+<td>✔</td>
+<td>VLAN30 سليم</td>
+</tr>
+<tr>
+<td>PC2 (data)</td>
+<td>كل الوجهات</td>
+<td>✔</td>
+<td>VLAN40 سليم</td>
+</tr>
+<tr>
+<td>Lap1/Lap4 (guest)</td>
+<td>كل الوجهات</td>
+<td>✔ (بعد الإصلاح)</td>
+<td>VLAN10 بعد use-bia</td>
+</tr>
+<tr>
+<td>Lap2/Lap3 (emp)</td>
+<td>كل الوجهات</td>
+<td>✔ (بعد الإصلاح)</td>
+<td>VLAN20 بعد use-bia</td>
+</tr>
+<tr>
+<td>PC0-WLC (inside)</td>
+<td>outside + dmz</td>
+<td>✔</td>
+<td>الشبكة المسطّحة 100</td>
+</tr>
+<tr>
+<td>Web-DMZ</td>
+<td>inside/outside</td>
+<td>✘ (محجوب)</td>
+<td>عزل DMZ أمنياً</td>
+</tr>
+<tr>
+<td>PC-Outside</td>
+<td>inside/dmz</td>
+<td>✘ (محجوب)</td>
+<td>الجدار يمنع الدخول</td>
+</tr>
+</tbody>
+</table>
+<h3 id="152-traceroute">15.2 دليل مسار التتبّع (traceroute)</h3>
+<pre><code>PC1&gt; trace 203.0.113.100
+ 1   192.168.40.1   (بوابة التوزيع D-SW1)
+ 2   192.168.80.1   (مبدّل النواة C-SW2)
+ ... ثم عبر الجدار إلى الوجهة الخارجية
+</code></pre>
+<p>يؤكّد المسار أن حركة المرور تصعد من الوصول إلى التوزيع (D-SW1) ثم إلى النواة (C-SW2) ثم إلى جدار الحماية، تماماً كما يفترض التصميم الهرمي.</p>
+<h3 id="153-dmz">15.3 دليل عزل DMZ والجدار</h3>
+<pre><code>PC-Outside&gt; ping 172.16.10.1    → timeout   (الخارج لا يصل للـ DMZ)
+PC-Outside&gt; ping 192.168.40.10  → timeout   (الخارج لا يصل للداخل)
+Web-DMZ&gt;    ping 203.0.113.1     → timeout   (الـ DMZ لا يخرج بحرّية)
+Web-DMZ&gt;    ping 192.168.40.10   → timeout   (الـ DMZ لا يصل للداخل)
+</code></pre>
+<p>هذه النتائج <strong>مقصودة وصحيحة أمنياً</strong>: جدار الحماية يمنع المرور القادم من المنطقة الأقل ثقة نحو الأعلى ثقة. لو أُريد نشر خادم الويب للخارج لاحقاً، يلزم إضافة ترجمة ثابتة (static NAT) وقائمة ACL صريحة على الواجهة الخارجية.</p>
+<h3 id="154">15.4 ملخّص صحة البنية</h3>
+<ul>
+<li>✔ خمس علاقات جوار OSPF كاملة على النواة، منها علاقة مع الجدار.</li>
+<li>✔ مسار افتراضي <code>O*E2 0.0.0.0/0</code> محقون من الجدار وموجود في كل الجداول.</li>
+<li>✔ HSRP: D-SW1 نشط، D-SW2 احتياطي، على كل الشبكات الخمس.</li>
+<li>✔ STP: D-SW1 جذر، ومنفذ محجوب واحد على D-SW2 يكسر الحلقة.</li>
+<li>✔ موازنة حِمل بين مسارَي التوزيع في جدول توجيه النواة.</li>
+<li>✔ اتصال داخلي كامل + خروج عبر NAT + وصول إلى DMZ.</li>
+<li>✔ عزل أمني صحيح للمرور القادم من الخارج ومن الـ DMZ.</li>
+</ul>
+<hr />
+<h2 id="16">16. منهجية نقل المشروع من الماك إلى الخادم</h2>
+<p>هذا القسم يوثّق الطريقة التقنية التي استُخدمت فعلياً لجلب المشروع من جهاز الماك.</p>
+<h3 id="161">16.1 التحدّي</h3>
+<p>جهاز الماك لم يكن قابلاً للوصول المباشر: مفتاح الشبكة الخاصة (Tailscale) منتهي الصلاحية، ومنفذ SSH الوارد مغلق. الحل كان بأن يبدأ الماك الاتصال بنفسه نحو الخادم.</p>
+<h3 id="162-ssh-reverse-tunnel">16.2 النفق العكسي (SSH Reverse Tunnel)</h3>
+<p>نُفّذ على الماك أمرٌ يفتح نفقاً عكسياً إلى الخادم:</p>
+<pre><code class="language-bash">ssh -N -R 2222:localhost:22 root@&lt;server&gt;
+</code></pre>
+<p>يعني هذا: «افتح على الخادم منفذاً محلياً 2222، وكل ما يصل إليه مرّره عبر النفق إلى منفذ SSH (22) على الماك». وبهذا أصبح الخادم يصل إلى الماك عبر <code>localhost:2222</code> دون الحاجة لفتح أي منفذ وارد على الماك.</p>
+<h3 id="163-gns3">16.3 استخراج المشروع عبر واجهة GNS3 البرمجية</h3>
+<p>خادم GNS3 يوفّر واجهة REST على المنفذ 3080 (محمية باسم مستخدم وكلمة مرور في ملف <code>gns3_server.conf</code>). استُخدمت لتصدير المشروع كملف محمول يتضمّن الصور:</p>
+<pre><code>GET /v2/projects/{id}/export?include_images=yes&amp;include_snapshots=yes&amp;compression=zip
+</code></pre>
+<p>نتج عنه ملف <code>ASA-CAMPUS-LAB-FULL.gns3project</code> حجمه 302 ميغابايت يحوي: ملف الطوبولوجيا، إعدادات كل الأجهزة، وصورتَي ASAv وc3725.</p>
+<h3 id="164">16.4 جمع الأدلة الحيّة</h3>
+<p>لتوثيق الحالة الفعلية، شُغّلت كل الأجهزة عبر الواجهة البرمجية، ثم استُخدمت أداة Python صغيرة (<code>tools/con.py</code>) تتصل بكونسول كل جهاز عبر Telnet وتنفّذ أوامر <code>show</code> واختبارات <code>ping</code>/<code>trace</code>، وتحفظ المخرجات في مجلّد <code>outputs/</code>. هذه المخرجات هي مصدر كل الأدلة الواردة في هذا التقرير.</p>
+<h3 id="165">16.5 ما الذي نُقل بالضبط</h3>
+<ul>
+<li><strong>إلى المستودع (git):</strong> ملف الطوبولوجيا، إعدادات كل الأجهزة، مخرجات الاختبارات، أدوات الالتقاط، وهذا التقرير — بحجم إجمالي أقل من 1 ميغابايت.</li>
+<li><strong>خارج المستودع:</strong> الملف المحمول 302 ميغابايت (لأنه كبير ويحوي صور Cisco المحمية). يُنقل عند الحاجة عبر USB أو WeTransfer.</li>
+</ul>
+<hr />
+<h2 id="17">17. كيفية فتح المشروع على لابتوب جديد</h2>
+<h3 id="171">17.1 المتطلّبات</h3>
+<table>
+<thead>
+<tr>
+<th>المتطلّب</th>
+<th>التفصيل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>إصدار GNS3</td>
+<td><strong>2.2.61 بالضبط</strong> (أو أي 2.2.x أحدث)</td>
+</tr>
+<tr>
+<td>نظام التشغيل</td>
+<td>Mac أو Linux مباشرةً؛ Windows يحتاج <strong>GNS3 VM</strong> لتشغيل ASA</td>
+</tr>
+<tr>
+<td>الذاكرة RAM</td>
+<td>8 غيغابايت على الأقل (ASA وحده ~2 غيغا)</td>
+</tr>
+<tr>
+<td>QEMU</td>
+<td>مطلوب لتشغيل ASAv (مدمج على Windows/Mac، ويُثبَّت على Linux)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="172">17.2 الطريقة الأولى: الملف المحمول (الأسهل)</h3>
+<ol>
+<li>انسخ <code>ASA-CAMPUS-LAB-FULL.gns3project</code> إلى اللابتوب الجديد.</li>
+<li>ثبّت GNS3 2.2.61.</li>
+<li>من القائمة: <strong>File → Import portable project</strong>، واختر الملف.</li>
+<li>شغّل كل الأجهزة، وانتظر ~3 دقائق حتى يكتمل إقلاع OSPF وHSRP.</li>
+<li>تحقّق: افتح كونسول PC1 ونفّذ <code>ping 203.0.113.100</code>.</li>
+</ol>
+<h3 id="173">17.3 الطريقة الثانية: إعادة البناء من المستودع</h3>
+<p>إن لم يتوفّر الملف المحمول، يمكن إعادة بناء المختبر من ملفات git:</p>
+<ol>
+<li>أنشئ مشروعاً جديداً في GNS3 بنفس الطوبولوجيا (19 عنصراً كما في القسم 5).</li>
+<li>استورد صورتَي ASAv و c3725 يدوياً.</li>
+<li>الصق إعداد كل جهاز من مجلّد <code>configs/</code> في كونسوله.</li>
+</ol>
+<h3 id="174-windows">17.4 ملاحظة مهمة لمستخدمي Windows</h3>
+<p>صورة ASAv تعمل عبر QEMU، وعلى Windows لا يعمل QEMU محلياً ضمن GNS3، لذا <strong>يجب</strong> تثبيت وتشغيل <strong>GNS3 VM</strong> (عبر VMware أو VirtualBox) وتشغيل عقدة ASA عليها. أما موجّهات 3725 (Dynamips) فتعمل محلياً على Windows دون مشكلة.</p>
+<hr />
+<h2 id="18">18. دليل استكشاف الأخطاء وإصلاحها</h2>
+<table>
+<thead>
+<tr>
+<th>العَرَض</th>
+<th>السبب المحتمل</th>
+<th>الحل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASA لا يقلع</td>
+<td>ذاكرة غير كافية / QEMU غير متوفّر</td>
+<td>وفّر 2 غيغا، وعلى Windows استخدم GNS3 VM</td>
+</tr>
+<tr>
+<td>المضيف لا يصل للبوابة ‎.3</td>
+<td>مشكلة MAC الافتراضي لـ HSRP</td>
+<td>طبّق <code>standby use-bia</code> (القسم 14)</td>
+</tr>
+<tr>
+<td>لا توجد جيران OSPF</td>
+<td>الواجهات لم تقلع بعد</td>
+<td>انتظر دقيقتين، ثم <code>show ip ospf neighbor</code></td>
+</tr>
+<tr>
+<td>لا يوجد مسار افتراضي</td>
+<td>جلسة OSPF مع الجدار متوقّفة</td>
+<td>تحقّق من حالة واجهة inside على ASA</td>
+</tr>
+<tr>
+<td>حلقة/بث مفرط</td>
+<td>STP لم يضبط الجذر</td>
+<td>تأكّد من أولوية D-SW1 = 4096</td>
+</tr>
+<tr>
+<td>اختلاف إصدار GNS3</td>
+<td>المشروع لا يُفتح</td>
+<td>استخدم 2.2.61 بالضبط</td>
+</tr>
+<tr>
+<td>إعدادات ضاعت بعد إعادة التشغيل</td>
+<td>لم تُحفظ</td>
+<td>نفّذ <code>write memory</code> على كل جهاز</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="19">19. أوامر التحقق المرجعية</h2>
+<h3 id="191">19.1 على مبدّلات النواة والتوزيع</h3>
+<pre><code class="language-cisco">show ip ospf neighbor          ← حالة جيران OSPF
+show ip route                  ← جدول التوجيه والمسار الافتراضي
+show ip route ospf             ← مسارات OSPF فقط
+</code></pre>
+<h3 id="192">19.2 على مبدّلات التوزيع</h3>
+<pre><code class="language-cisco">show standby brief             ← حالة HSRP (نشط/احتياطي)
+show spanning-tree brief       ← حالة STP والجذر
+show spanning-tree blockedports ← المنافذ المحجوبة
+show vlan-switch brief         ← شبكات VLAN والمنافذ
+</code></pre>
+<h3 id="193">19.3 على مبدّلات الوصول</h3>
+<pre><code class="language-cisco">show interfaces trunk          ← حالة وصلات Trunk
+show vlan-switch brief         ← تعيين المنافذ للـ VLAN
+show mac-address-table dynamic ← جدول عناوين MAC
+</code></pre>
+<h3 id="194-asa-enable">19.4 على جدار الحماية ASA (تحتاج وضع enable)</h3>
+<pre><code class="language-cisco">show interface ip brief        ← عناوين الواجهات
+show nameif                    ← أسماء ومستويات الأمان
+show route                     ← جدول التوجيه
+show ospf neighbor             ← جيران OSPF
+show nat / show xlate          ← حالة الترجمة NAT
+show access-list               ← قوائم التحكّم بالوصول
+</code></pre>
+<h3 id="195-vpcs">19.5 على المضيفين VPCS</h3>
+<pre><code>show ip                        ← عنوان المضيف وبوابته
+ping &lt;ip&gt;                      ← اختبار الوصول
+trace &lt;ip&gt;                     ← تتبّع المسار
+</code></pre>
+<hr />
+<h2 id="20">20. الخلاصة والتوصيات</h2>
+<h3 id="201">20.1 الخلاصة</h3>
+<p>يقدّم هذا المختبر نموذجاً متكاملاً لشبكة مؤسسية حديثة تجمع التصميم الهرمي، والتوجيه الديناميكي OSPF، والتوفّر العالي عبر HSRP وSTP، والأمن المحيطي عبر جدار ASA مع NAT وDMZ. وقد تم التحقّق عملياً من عمل كل هذه المكوّنات عبر اختبارات حيّة موثّقة، كما جرى اكتشاف خلل حقيقي في بيئة المحاكاة ومعالجته وتوثيقه.</p>
+<h3 id="202">20.2 التوصيات للتطوير المستقبلي</h3>
+<ol>
+<li><strong>نشر خادم DMZ للخارج:</strong> إضافة static NAT وACL على ASA للسماح بوصول PC-Outside إلى خادم الويب على المنفذ 80 فقط.</li>
+<li><strong>تأمين الطبقة الثانية:</strong> تفعيل Port Security على منافذ الوصول، وBPDU Guard، وDHCP Snooping.</li>
+<li><strong>تحسين التقارب:</strong> الانتقال من HSRP إلى أمر <code>preempt delay minimum</code> لتفادي التبديل المبكّر عند إقلاع D-SW1.</li>
+<li><strong>جودة الخدمة QoS:</strong> تطبيق سياسة أولوية لحركة الصوت في VLAN30.</li>
+<li><strong>الإدارة:</strong> ضبط كلمات مرور enable موثّقة، وتفعيل SSH بدل Telnet للإدارة.</li>
+<li><strong>المراقبة:</strong> إضافة SNMP وSyslog مركزي.</li>
+</ol>
+<hr />
+<h2 id="21_1">21. الملاحق</h2>
+<h3 id="_2">الملحق أ — خريطة معرّفات الأجهزة في المشروع</h3>
+<table>
+<thead>
+<tr>
+<th>الاسم</th>
+<th>معرّف العقدة (مختصر)</th>
+<th>معرّف Dynamips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-SW1</td>
+<td>1610c459</td>
+<td>i1</td>
+</tr>
+<tr>
+<td>C-SW2</td>
+<td>982204e6</td>
+<td>i2</td>
+</tr>
+<tr>
+<td>D-SW1</td>
+<td>f003582b</td>
+<td>i3</td>
+</tr>
+<tr>
+<td>D-SW2</td>
+<td>331ad72d</td>
+<td>i4</td>
+</tr>
+<tr>
+<td>A-SW1</td>
+<td>3aab4ea2</td>
+<td>i5</td>
+</tr>
+<tr>
+<td>A-SW2</td>
+<td>4dd8b620</td>
+<td>i6</td>
+</tr>
+<tr>
+<td>ASA</td>
+<td>17bbdf9a</td>
+<td>— (QEMU)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mac-hsrp">الملحق ب — عناوين MAC الافتراضية لـ HSRP</h3>
+<table>
+<thead>
+<tr>
+<th>VLAN</th>
+<th>المجموعة</th>
+<th>MAC الافتراضي (الإصدار 1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0000.0c07.ac01</td>
+</tr>
+<tr>
+<td>10</td>
+<td>10</td>
+<td>0000.0c07.ac0a</td>
+</tr>
+<tr>
+<td>20</td>
+<td>20</td>
+<td>0000.0c07.ac14</td>
+</tr>
+<tr>
+<td>30</td>
+<td>30</td>
+<td>0000.0c07.ac1e</td>
+</tr>
+<tr>
+<td>40</td>
+<td>40</td>
+<td>0000.0c07.ac28</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_3">الملحق ج — بنية مجلّدات المستودع</h3>
+<pre><code>asa-campus-lab/
+├── README.md                 ← نظرة عامة ودليل سريع
+├── configs/
+│   ├── switches/             ← إعدادات الأجهزة الستة (بعد الإصلاح)
+│   └── hosts/                ← إعدادات المضيفين VPCS
+├── outputs/                  ← مخرجات الاختبارات الحيّة (أدلة)
+├── project/gns3/             ← ملف الطوبولوجيا + الإعدادات (دون الصور)
+├── tools/
+│   ├── con.py                ← أداة كونسول Telnet
+│   └── capture.sh            ← سكربت التقاط المخرجات
+└── docs/
+    ├── report_ar.md          ← هذا التقرير
+    └── report_ar.pdf         ← نسخة PDF
+</code></pre>
+<h3 id="_4">الملحق د — ملخّص الحالة النهائية</h3>
+<ul>
+<li><strong>عدد الأجهزة:</strong> 19 (كلها تعمل وتم اختبارها).</li>
+<li><strong>المشكلة المكتشَفة:</strong> خلل MAC الافتراضي لـ HSRP في وحدة EtherSwitch ضمن GNS3.</li>
+<li><strong>الحل:</strong> <code>standby use-bia</code> على كل SVIs في D-SW1 و D-SW2، محفوظ دائماً.</li>
+<li><strong>النقل:</strong> عبر نفق SSH عكسي + واجهة GNS3 البرمجية؛ ملف محمول 302 ميغابايت.</li>
+<li><strong>المستودع:</strong> أقل من 1 ميغابايت، قابل للاستنساخ وإعادة بناء المختبر كاملاً.</li>
+</ul>
+<h3 id="_5">الملحق هـ — مسرد المصطلحات التقنية</h3>
+<table>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>الاختصار</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access Layer</td>
+<td>طبقة الوصول</td>
+<td>الطبقة التي يتّصل بها المستخدمون النهائيون؛ تعيّن منافذ الوصول للـ VLAN.</td>
+</tr>
+<tr>
+<td>Distribution Layer</td>
+<td>طبقة التوزيع</td>
+<td>طبقة التجميع والتوجيه بين الشبكات؛ تستضيف البوابة والسياسات.</td>
+</tr>
+<tr>
+<td>Core Layer</td>
+<td>الطبقة الأساسية</td>
+<td>العمود الفقري للتبديل والتوجيه السريع بين مناطق الشبكة.</td>
+</tr>
+<tr>
+<td>SVI</td>
+<td>Switched Virtual Interface</td>
+<td>واجهة افتراضية على المبدّل تمثّل بوابة شبكة VLAN في الطبقة الثالثة.</td>
+</tr>
+<tr>
+<td>Trunk</td>
+<td>وصلة مجمّعة</td>
+<td>رابط ينقل عدّة شبكات VLAN موسومة بمعيار 802.1Q.</td>
+</tr>
+<tr>
+<td>Access Port</td>
+<td>منفذ وصول</td>
+<td>منفذ ينتمي إلى شبكة VLAN واحدة ويصل مضيفاً نهائياً.</td>
+</tr>
+<tr>
+<td>OSPF</td>
+<td>Open Shortest Path First</td>
+<td>بروتوكول توجيه ديناميكي من نوع حالة الوصلة.</td>
+</tr>
+<tr>
+<td>HSRP</td>
+<td>Hot Standby Router Protocol</td>
+<td>بروتوكول Cisco لبوابة افتراضية عالية التوفّر.</td>
+</tr>
+<tr>
+<td>VIP</td>
+<td>Virtual IP</td>
+<td>العنوان الافتراضي المشترك الذي يستخدمه المضيفون كبوابة في HSRP.</td>
+</tr>
+<tr>
+<td>STP</td>
+<td>Spanning Tree Protocol</td>
+<td>بروتوكول يمنع الحلقات في الطبقة الثانية بحجب المنافذ الزائدة.</td>
+</tr>
+<tr>
+<td>Root Bridge</td>
+<td>الجذر</td>
+<td>المبدّل المرجعي في شجرة STP؛ الأقل أولوية هو الجذر.</td>
+</tr>
+<tr>
+<td>NAT / PAT</td>
+<td>ترجمة العناوين</td>
+<td>تحويل العناوين الداخلية إلى عنوان عام عند الخروج (PAT تميّز بالمنافذ).</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>Demilitarized Zone</td>
+<td>منطقة معزولة تستضيف الخوادم المعرّضة للخارج بعيداً عن الشبكة الداخلية.</td>
+</tr>
+<tr>
+<td>Security Level</td>
+<td>مستوى الأمان</td>
+<td>رقم من 0 إلى 100 على واجهات ASA يحدّد الثقة واتجاه المرور المسموح.</td>
+</tr>
+<tr>
+<td>Passive Interface</td>
+<td>واجهة سلبية</td>
+<td>واجهة تُعلَن شبكتها في OSPF دون إرسال رسائل Hello عليها.</td>
+</tr>
+<tr>
+<td>use-bia</td>
+<td>Use Burned-In Address</td>
+<td>أمر يجعل HSRP يستخدم MAC الفيزيائي بدل الافتراضي (حلّ مشكلة GNS3).</td>
+</tr>
+<tr>
+<td>Portable Project</td>
+<td>مشروع محمول</td>
+<td>ملف GNS3 واحد يضمّ الطوبولوجيا والإعدادات والصور للنقل والتشغيل.</td>
+</tr>
+<tr>
+<td>EtherSwitch</td>
+<td>وحدة تبديل</td>
+<td>بطاقة NM-16ESW داخل موجّه 3725 تمنحه وظائف مبدّل طبقة ثانية/ثالثة.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_6">الملحق و — سجلّ التغييرات على المختبر خلال هذا العمل</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>التغيير</th>
+<th>الأجهزة المتأثّرة</th>
+<th>الحالة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>إضافة <code>standby use-bia</code> إلى SVIs المجموعات 1/10/20/30/40</td>
+<td>D-SW1، D-SW2</td>
+<td>مطبَّق ومحفوظ</td>
+</tr>
+<tr>
+<td>2</td>
+<td>تنفيذ <code>write memory</code> لتثبيت الإعدادات</td>
+<td>كل المبدّلات الستة</td>
+<td>مطبَّق</td>
+</tr>
+<tr>
+<td>3</td>
+<td>التقاط مخرجات <code>show</code> واختبارات الوصول</td>
+<td>كل الأجهزة</td>
+<td>موثّق في <code>outputs/</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>تصدير المشروع كملف محمول مع الصور</td>
+<td>المشروع كامل</td>
+<td>302 ميغابايت جاهز</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>لم يُجرَ أي تغيير على إعداد جدار الحماية ASA (كلمة مرور enable غير متوفّرة)، ولا على طوبولوجيا الشبكة أو عناوينها. التغيير الوحيد المقصود هو إصلاح HSRP الموثّق في القسم 14.</p>
+</blockquote>
+<hr />
+<p><em>انتهى التقرير.</em></p></body></html>

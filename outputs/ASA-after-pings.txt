@@ -1,0 +1,23 @@
+
+ASA-LAB> 
+ASA-LAB> terminal pager 0
+          ^
+ERROR: % Invalid input detected at '^' marker.
+ASA-LAB> 
+ASA-LAB> show xlate
+              ^
+ERROR: % Invalid input detected at '^' marker.
+ASA-LAB> 
+ASA-LAB> show conn
+                ^
+ERROR: % Invalid input detected at '^' marker.
+ASA-LAB> 
+ASA-LAB> show nat detail
+              ^
+ERROR: % Invalid input detected at '^' marker.
+ASA-LAB> 
+ASA-LAB> show access-list
+              ^
+ERROR: % Invalid input detected at '^' marker.
+ASA-LAB> 
+ASA-LAB> 
